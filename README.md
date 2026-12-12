@@ -93,10 +93,12 @@ image. Use roughly 4:3, under ~150 KB, compressed (`jpegoptim --max=82` or simil
 
 `.github/workflows/pages.yml` builds the site and deploys it on every push to `main`.
 
-One-time repository setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Note: the repository currently has GitHub's built-in "pages build and deployment" pipeline running
+as well, because Pages is set to *Deploy from a branch*. Both succeed, so every push deploys twice
+(same output). To make the workflow the only pipeline: **Settings → Pages → Build and deployment →
+Source: GitHub Actions**. After that, only `.github/workflows/pages.yml` runs.
 
-Then push to `main` and watch the run under **Actions**. The site is live at
-<https://enuel20.github.io/> once the `deploy` job succeeds.
+The site is live at <https://enuel20.github.io/> once the `deploy` job succeeds.
 
 ## Structure
 
