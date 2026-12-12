@@ -13,7 +13,8 @@ description: "Omokefe Onanoghene — computer engineering graduate, Linux kernel
 </section>
 
 <section class="band">
-  <div class="wrap prose">
+  <div class="wrap">
+   <div class="prose">
     <p>I am Omokefe Onanoghene, a computer engineering graduate (December 2025). I work in C at the level where software meets hardware, and most of that work has been in the Linux kernel.</p>
 
     <h2>Kernel work</h2>
@@ -37,5 +38,6 @@ description: "Omokefe Onanoghene — computer engineering graduate, Linux kernel
       <li>LinkedIn — <a href="{{ site.author.linkedin }}">Omokefe Onanoghene</a></li>
       <li>Email — <a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a></li>
     </ul>
+   </div>
   </div>
 </section>

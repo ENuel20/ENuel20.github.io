@@ -320,6 +320,7 @@ a:focus { outline: 2px solid #000000; outline-offset: 2px; }
 
   .hero h1 { font-size: 12vw; }
   .hero-cell { padding: 1.5rem 1rem; }
+  .sub { font-size: 0.6875rem; letter-spacing: 0.07em; }
   .lede { font-size: 0.875rem; }
 
   .page-head { padding: 2rem 0 0; }
