@@ -18,7 +18,7 @@ description: "Omokefe Onanoghene — computer engineering graduate, Linux kernel
     <p>I am Omokefe Onanoghene, a computer engineering graduate (December 2025). I work in C at the level where software meets hardware, and most of that work has been in the Linux kernel.</p>
 
     <h2>Kernel work</h2>
-    <p>Six of my patches have been accepted. Three are merged into the upstream Linux mainline tree; three were accepted into top-level maintainer trees, including net-next and drm-next. Getting a patch in means writing it, testing it, and defending it on a public mailing list, so the work has involved as much review and revision as code.</p>
+    <p>Eight of my patches have been accepted: five through net-next, two through drm-next, and one through the documentation tree. Four more are under review. Getting a patch in means writing it, testing it, and defending it on a public mailing list, so the work has involved as much review and revision as code.</p>
     <p>Across those patches and the work around them I have dealt with Linux kernel internals, networking, memory management, and synchronisation and locking. I have written regression tests for the code I changed, investigated kernel defects, and taken part in mailing-list review and upstream submission. I recently completed a Linux kernel mentorship and internship programme.</p>
     <p>Patch review happens in public, so the submissions are in the <a href="https://lore.kernel.org/">kernel mailing-list archives</a>.</p>
 
