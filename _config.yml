@@ -1,0 +1,28 @@
+title: "Omokefe Onanoghene"
+description: "Linux kernel, networking and memory systems — personal site and writing."
+url: "https://enuel20.github.io"
+baseurl: ""
+timezone: Africa/Lagos
+lang: en
+
+author:
+  name: "Omokefe Onanoghene"
+  email: "Emmaonana18@gmail.com"
+  github: "https://github.com/ENuel20"
+  linkedin: "https://www.linkedin.com/in/onanaroghene-omokefe-648439245/"
+
+markdown: kramdown
+permalink: /writing/:year/:month/:day/:title/
+
+plugins:
+  - jekyll-feed
+
+feed:
+  path: feed.xml
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
+  - .github

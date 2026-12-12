@@ -1,0 +1,14 @@
+<header class="bar">
+  <div class="bar-row">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <span class="brand-full">{{ site.title }}</span>
+      <span class="brand-short" aria-hidden="true">OO</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="{{ '/writing/' | relative_url }}"{% if page.nav == 'writing' %} aria-current="page"{% endif %}>Writing</a>
+      <a href="{{ '/projects/' | relative_url }}"{% if page.nav == 'projects' %} aria-current="page"{% endif %}>Projects</a>
+      <a href="{{ '/about/' | relative_url }}"{% if page.nav == 'about' %} aria-current="page"{% endif %}>About</a>
+      <a href="mailto:{{ site.author.email }}">Email</a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,339 @@
+/* ==========================================================================
+   Omokefe Onanoghene — personal site
+   Visual language after yeezy.com: flat, monochrome, monospace, uppercase
+   labels, wide tracking, no borders on chrome, no shadows, generous space.
+   Palette — paper #ffffff · ink #000000 · muted #343434 · hairline #e6e6e6
+   No frameworks, no JavaScript, no external fonts, no custom properties.
+   Layout uses normal flow, absolute positioning and table-centring only.
+   ========================================================================== */
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding-top: 64px; /* fixed masthead */
+  background: #ffffff;
+  color: #000000;
+  font: 400 16px/1.5 ui-monospace, SFMono-Regular, "SF Mono", Menlo, "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; height: auto; }
+
+.wrap { max-width: 78rem; margin: 0 auto; padding: 0 1.25rem; }
+
+/* --------------------------------------------------------------- links --- */
+a { color: #000000; text-decoration: none; }
+a:hover, a:focus { background: #000000; color: #ffffff; }
+a:focus { outline: 2px solid #000000; outline-offset: 2px; }
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus {
+  position: fixed; left: 16px; top: 8px; z-index: 200;
+  padding: 8px 12px; background: #000000; color: #ffffff;
+}
+
+/* ------------------------------------------------- fixed masthead 64px --- */
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 64px;
+  background: #ffffff;
+  z-index: 100;
+}
+
+.bar-row {
+  position: relative;
+  max-width: 78rem;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.brand {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  height: 48px;
+  line-height: 48px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand-short { display: none; }
+
+.nav {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  height: 48px;
+  line-height: 48px;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nav a + a { margin-left: 16px; }
+.nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 1px; }
+
+/* ---------------------------------------------------------- hero, 100% --- */
+.hero {
+  display: table;
+  width: 100%;
+  height: 90vh; /* fallback for browsers without calc() */
+  height: calc(100vh - 64px);
+  text-align: center;
+}
+
+.hero-cell {
+  display: table-cell;
+  vertical-align: middle;
+  padding: 2rem 1.25rem;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 11.5vw;
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.hero h1 span { display: block; }
+
+.sub {
+  margin: 1.5rem 0 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #343434;
+}
+
+.lede {
+  max-width: 52ch;
+  margin: 1.75rem auto 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: #343434;
+}
+
+/* ----------------------------------------------------------- page head --- */
+.page-head { padding: 3rem 0 0; }
+.page-head .sub { margin-top: 0.75rem; }
+
+.page-title {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------- bands --- */
+.band { padding: 3.5rem 0; }
+
+.eyebrow {
+  margin: 0 0 1.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #343434;
+}
+.eyebrow a { color: #343434; }
+.eyebrow a:hover, .eyebrow a:focus { color: #ffffff; }
+
+/* ---------------------------------------------------------- text rows --- */
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li { padding: 0.7rem 0; border-top: 1px solid #e6e6e6; }
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.rows li:last-child { padding-bottom: 0; }
+
+.code {
+  display: inline-block;
+  width: 7rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #343434;
+  vertical-align: top;
+}
+
+.note { margin-top: 1.75rem; font-size: 0.75rem; letter-spacing: 0.04em; color: #343434; }
+
+/* ------------------------------------------------------------- portrait --- */
+.plate { margin: 0; }
+.plate img { display: block; width: 100%; filter: grayscale(100%) contrast(1.05); }
+
+.plate-empty {
+  display: block;
+  padding: 12vw 0;
+  background: #000000;
+  color: #ffffff;
+  text-align: center;
+  font-size: 16vw;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
+/* ---------------------------------------------------------------- post --- */
+.post { padding-top: 3rem; }
+
+.post-title {
+  margin: 0 0 1rem;
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  max-width: 30ch;
+}
+
+.post-meta {
+  margin: 0 0 3rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #343434;
+}
+
+.back { margin: 3.5rem 0 0; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* ------------------------------------------------------------- contents --- */
+.toc {
+  max-width: 46ch;
+  margin: 0 0 3rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid #e6e6e6;
+  border-bottom: 1px solid #e6e6e6;
+  font-size: 0.8125rem;
+}
+.toc-label {
+  margin: 0 0 0.6rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.toc ol { margin: 0; padding-left: 1.25rem; }
+.toc li { margin: 0.25rem 0; }
+
+/* --------------------------------------------------------------- prose --- */
+.prose { max-width: 68ch; font-size: 0.9375rem; line-height: 1.75; }
+.prose > :first-child { margin-top: 0; }
+.prose a { text-decoration: underline; }
+
+.prose h2 {
+  margin: 2.75rem 0 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.prose h3 {
+  margin: 2rem 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.prose ul, .prose ol { padding-left: 1.25rem; }
+.prose li { margin: 0.35rem 0; }
+
+.prose code {
+  padding: 0.1em 0.3em;
+  background: #f2f2f2;
+  font-size: 0.875em;
+}
+
+.prose pre {
+  margin: 1.75rem 0;
+  padding: 1rem;
+  overflow: auto;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.prose pre code { padding: 0; background: none; color: inherit; }
+
+/* syntax highlighting, kept monochrome */
+.prose .highlight { margin: 1.75rem 0; }
+.prose .highlight pre { margin: 0; }
+.prose .highlight .k,
+.prose .highlight .kd,
+.prose .highlight .kt,
+.prose .highlight .nb { font-weight: 700; }
+.prose .highlight .c,
+.prose .highlight .c1,
+.prose .highlight .cm { color: #9a9a9a; font-style: italic; }
+.prose .highlight .s,
+.prose .highlight .s1,
+.prose .highlight .s2 { color: #d8d8d8; }
+
+.prose blockquote {
+  margin: 1.75rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid #000000;
+  color: #343434;
+}
+
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.prose th, .prose td { padding: 0.5rem 0.5rem 0.5rem 0; border-bottom: 1px solid #e6e6e6; text-align: left; }
+
+.prose hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #e6e6e6; }
+
+/* --------------------------------------------------------- empty state --- */
+.empty { max-width: 48ch; padding: 1.5rem 0; border-top: 1px solid #e6e6e6; }
+.empty p { margin: 0; font-size: 0.875rem; line-height: 1.75; color: #343434; }
+.empty .empty-label {
+  margin-bottom: 0.7rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+/* -------------------------------------------------------------- footer --- */
+.foot {
+  padding: 2rem 0 3.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #343434;
+}
+.foot p { margin: 0 0 0.45rem; }
+.foot-links a { margin-right: 16px; }
+
+/* ------------------------------------------------------------ screens --- */
+@media (max-width: 40em) {
+  .brand-full { display: none; }
+  .brand-short { display: inline; }
+
+  .nav { font-size: 0.6875rem; letter-spacing: 0.06em; }
+  .nav a + a { margin-left: 12px; }
+
+  .hero h1 { font-size: 12vw; }
+  .hero-cell { padding: 1.5rem 1rem; }
+  .lede { font-size: 0.875rem; }
+
+  .page-head { padding: 2rem 0 0; }
+  .page-title { font-size: 1.75rem; }
+
+  .band { padding: 2.5rem 0; }
+
+  .code { display: block; width: auto; margin-bottom: 0.15rem; }
+
+  .post-title { font-size: 1.5rem; }
+
+  .plate-empty { font-size: 26vw; padding: 16vw 0; }
+}
+
+@media (min-width: 60em) {
+  .hero h1 { font-size: 7rem; }
+}

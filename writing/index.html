@@ -1,0 +1,36 @@
+---
+layout: default
+nav: writing
+title: "Writing"
+permalink: /writing/
+description: "Notes on Linux kernel work, networking and memory systems — archive."
+---
+<section class="page-head">
+  <div class="wrap">
+    <h1 class="page-title">Writing</h1>
+    <p class="sub">Notes on kernel work, networking and memory systems</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    {%- if site.posts.size > 0 %}
+    <ul class="rows">
+      {%- for post in site.posts %}
+      <li>
+        <span class="code">{{ post.date | date: "%Y-%m-%d" }}</span>
+        <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        {%- if post.topic %} <span class="note">— {{ post.topic }}</span>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+    <p class="note">Subscribe by <a href="{{ '/feed.xml' | relative_url }}">RSS</a>.</p>
+    {%- else %}
+    <div class="empty">
+      <p class="empty-label">Empty archive</p>
+      <p>Nothing has been published yet. The first notes — on kernel patching, memory systems and the review process — are in progress. Each article is a Markdown file in <code>_posts</code>, so this archive fills itself as they are added.</p>
+    </div>
+    <p class="note">Subscribe by <a href="{{ '/feed.xml' | relative_url }}">RSS</a> to be notified when the first piece lands.</p>
+    {%- endif %}
+  </div>
+</section>
