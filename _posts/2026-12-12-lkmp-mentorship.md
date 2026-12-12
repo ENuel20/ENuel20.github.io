@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "From zero open-source commits to eight upstream kernel patches"
+title: "From zero open-source commits to ten upstream kernel patches"
 date: 2026-12-12 09:00:00 +0100
 topic: "Kernel"
 description: "What the Linux Kernel Mentorship Program taught me about the kernel, the community, and getting started from Nigeria."
@@ -25,9 +25,9 @@ toc:
 
 I had never contributed to an open-source project before this year. My only systems
 background was an online MIT operating systems course built around xv6, a small teaching
-kernel. Between September and December 2026, eight of my patches were accepted upstream —
-five through net-next, two through drm-next, one through the documentation tree — and four
-more are under review.
+kernel. Between September and December 2026, ten of my patches were accepted upstream, and
+two more are under review. Five of them are kselftest fixes that went through net-next, two
+are amdgpu display fixes in drm-next, and one is in the kernel-doc parser.
 
 This is what I learned, what went wrong, and what I would tell anyone in Nigeria trying to
 do the same.
