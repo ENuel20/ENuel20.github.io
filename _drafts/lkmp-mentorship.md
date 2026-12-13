@@ -5,125 +5,88 @@ date: 2026-12-12 09:00:00 +0100
 topic: "Kernel"
 description: "What the Linux Kernel Mentorship Program taught me about the kernel, the community, and getting started from Nigeria."
 toc:
-  - title: "Before the kernel"
-    anchor: "before-the-kernel"
-  - title: "Getting in"
-    anchor: "getting-in"
-  - title: "The first patch was a parser bug"
-    anchor: "the-first-patch-was-a-parser-bug"
-  - title: "Networking, and learning to read a hang"
-    anchor: "networking-and-learning-to-read-a-hang"
-  - title: "What the community taught me"
-    anchor: "what-the-community-taught-me"
-  - title: "How a patch reaches mainline"
-    anchor: "how-a-patch-reaches-mainline"
-  - title: "If you are starting in Nigeria"
-    anchor: "if-you-are-starting-in-nigeria"
-  - title: "What I am working on now"
-    anchor: "what-i-am-working-on-now"
+  - title: "The bug I was not looking for"
+    anchor: "the-bug-i-was-not-looking-for"
+  - title: "Ten patches, and where they landed"
+    anchor: "ten-patches-and-where-they-landed"
+  - title: "Where I started"
+    anchor: "where-i-started"
+  - title: "I arrived scared, so I read"
+    anchor: "i-arrived-scared-so-i-read"
+  - title: "A warning is a question"
+    anchor: "a-warning-is-a-question"
+  - title: "The one that did not close"
+    anchor: "the-one-that-did-not-close"
+  - title: "Doing this on a laptop"
+    anchor: "doing-this-on-a-laptop"
+  - title: "Eight versions of one line"
+    anchor: "eight-versions-of-one-line"
+  - title: "What the cases have in common"
+    anchor: "what-the-cases-have-in-common"
+  - title: "If you are starting where I started"
+    anchor: "if-you-are-starting-where-i-started"
+  - title: "Thank you, and what is next"
+    anchor: "thank-you-and-what-is-next"
 ---
 
-I had never contributed to an open-source project before this year. My only systems
-background was an online MIT operating systems course built around xv6, a small teaching
-kernel. Between September and December 2026, ten of my patches were accepted upstream, and
-two more are under review. Five of them are kselftest fixes that went through net-next, two
-are amdgpu display fixes in drm-next, and one is in the kernel-doc parser.
+## The bug I was not looking for
 
-This is what I learned, what went wrong, and what I would tell anyone in Nigeria trying to
-do the same.
+I was inside a QEMU guest, running a lab I had built to chase a different bug. I had no
+RDMA hardware, so I used RXE, the software implementation of RDMA, on top of a veth pair in
+two network namespaces that pretended to be two machines. The target was a syzbot warning in
+`__rxe_cleanup`: a queue pair reference that survives a fifty-second wait and is then force
+freed.
 
-## Before the kernel
+<figure class="fig">
+  <div class="host">
+    <p class="fig-label">WSL2 host</p>
+    <div class="guest">
+      <p class="fig-label">QEMU guest, lean kernel</p>
+      <div class="lanes">
+        <div class="lane">
+          <p class="node">netns A</p>
+          <p class="arrow">&darr;</p>
+          <p class="node">veth0</p>
+          <p class="arrow">&darr;</p>
+          <p class="node">rxe0</p>
+        </div>
+        <div class="lane">
+          <p class="node">netns B</p>
+          <p class="arrow">&darr;</p>
+          <p class="node">veth1</p>
+          <p class="arrow">&darr;</p>
+          <p class="node">rxe1</p>
+        </div>
+      </div>
+      <p class="fig-note">The two veth ends are one virtual cable. RXE is software RDMA, so
+      the whole lab needs no hardware at all.</p>
+    </div>
+  </div>
+  <figcaption><span class="fig-num">Figure 1.</span> The lab. Two namespaces inside one
+  guest, each holding one end of a veth pair, with an RXE device on top of each end.</figcaption>
+</figure>
 
-I studied computer engineering and graduated in December 2025. I took courses on
-microprocessor design, microcontrollers, embedded systems, robotics, even power
-electronics, and the common thread was that I wanted to know how computers work
-fundamentally — enough to solve problems systematically, at a scale where the solution
-still holds.
+I never reproduced that warning. What the lab gave me instead was a reason to read
+`tools/testing/selftests/net/veth.sh`. My whole setup stood on veth, and I wanted to know
+what I was standing on. Partway through the script I found this:
 
-AI research looked simple from a distance: matrix multiplication, the chain rule, gradient
-descent. Up close it was not. Every time I tried to work on it, I found that my maths and
-my coding were not strong enough to say anything empirical, and I lost steam. Blockchain
-hackathons were also everywhere in Nigeria, in a way frontier AI research was not, so I
-took the blockchain courses and competed. I did not win any of them, but I learned a lot
-about organising people and evangelising a product.
+```bash
+chk_channels() {
+	...
+	printf "%-60s" "$msg"
+	if [ "$cur_rx" = "$rx" -a "$cur_tx" = "$tx" -a "$cur_combined" = "n/a" ]; then
+		echo " ok "
+	else
+		echo " fail rx:$rx:$cur_rx tx:$tx:$cur_tx combined:n/a:$cur_combined"
+	fi
+}
+```
 
-Two things still nagged at me. The people winning those hackathons, and the people working
-in the industry, seemed to understand the systems underneath — enough to recognise a
-technological shift and quantify it, and to stay calm about their own vision. I was jumping
-from trend to trend and burning out. And my coding intuition was not where I wanted it: I
-looked things up too often, and simple concepts were not obvious to me the way they were to
-the people around me.
+It prints `fail` and never sets `ret`. The script ends with `exit $ret`, and every sibling
+helper in the file sets `ret=1` when a check fails. A wrong channel count was printed on the
+screen and the test still exited 0. I only knew to look in this file because of the lab.
 
-So I decided to learn how the infrastructure actually works. I started with the Solana
-virtual machine, which was the most interesting piece of distributed systems I could find,
-and found that it looked a great deal like an operating system: the terminology, the
-workflow, the shape of the stack, and the review culture, which is downstream of Linux
-kernel development.
-
-I took MIT 6.S081 and worked through xv6 — memory mapping, a larger page table, more inodes,
-a character driver. Then I applied to the LFX mentorship programme, which I had stumbled on
-while reading operating systems papers, and was accepted without a single accepted patch.
-
-## Getting in
-
-I arrived scared, because the kernel is enormous. My response was to hedge: I read a book
-on the kernel module system, chapters of Robert Love's *Linux Kernel Development*, and
-*Linux Device Drivers*, plus documentation and talks. I spent close to two months doing
-that before I spoke to my mentor, Shuah Khan, about my approach. Her advice was blunt: stop
-reading and start contributing.
-
-That is the single most useful thing anyone told me during the programme. Reading had
-become a way of avoiding the possibility of being wrong in public, and the kernel is not
-learned that way.
-
-## The first patch was a parser bug
-
-Around that time I watched an older Kernel Recipes talk by Jonathan Corbet about the work
-documentation maintainers do. I ran `make htmldocs` on the latest kernel, started fixing
-warnings, and the warnings led somewhere more interesting than I expected.
-
-One build failed with *"Cannot parse struct or union!"* on a struct wrapped in a macro.
-That is not a documentation problem; it is a bug in `scripts/kernel-doc`, which turns
-comments and declarations into documentation with a state machine. Reading the parser, I
-could see that struct transforms were applied only to the member list and never to the whole
-declaration, unlike function declarations, which already did the opposite. The fix adds a
-struct transform for the macro and applies transforms before the declaration is split. I
-verified it with the kdoc unit suite and by diffing the output with and without the change.
-
-Two more kernel-doc parser patches are still in review.
-
-The lesson generalises: a warning is a question, not a chore. Follow it down and you end up
-somewhere with real logic.
-
-## Networking, and learning to read a hang
-
-My interests were concurrency, networking, NIC and PCIe drivers, so I spent a long stretch
-on syzbot reports. The best one was `INFO: task hung in genl_rcv_msg`. Reading the stack of
-every CPU at the moment of the hang showed a lock inversion: the registration path takes
-`genl_mutex`, then `rtnl_mutex`, then each radio's `wiphy.mtx`, while a background Wi-Fi
-worker already holding `wiphy.mtx` needs `rtnl_mutex`. Each waits forever on the other.
-
-I wrote a patch that defers self-managed regulatory processing to per-wiphy work. Under
-`#syz test` the original hang disappeared and lockdep stayed silent — but the reproducer, a
-broad stress test, ran for eleven minutes and then tripped an unrelated hang in a small VM.
-Closing that means touching core Wi-Fi locking that many drivers rely on, so I left the patch
-in review and moved on.
-
-Three other reports I could not turn into patches. On one, I proved from the code that the
-warning fires by design, reproduced it in QEMU and fixed it — then found on lore that someone
-had posted the identical fix a week earlier. Another had a root cause I understood but a
-KASAN build my machine could not finish. A third had no reproducer at all, so any fix would
-have been a guess. Not every investigation ends in a patch, and a guess sent to a mailing
-list is worse than silence.
-
-Then Shuah pointed me at kselftest. By then I had been reading core networking code alongside
-Rami Rosen's *Linux Kernel Networking*, so auditing test scripts and C programs went quickly.
-
-The patch I am proudest of came out of a lab I built for a different bug. With no RDMA
-hardware, I ran RXE (software RDMA) over veth pairs in two network namespaces inside QEMU.
-Because the whole lab was veth, I read `veth.c` and `veth.sh` to understand what I was
-standing on — and found that `chk_channels()` printed a failure but never set `ret = 1`.
-I grepped the file, saw other functions did set it, and fixed it:
+The fix is one line:
 
 ```diff
  	else
@@ -132,90 +95,554 @@ I grepped the file, saw other functions did set it, and fixed it:
  	fi
 ```
 
-The reviewer then spotted three more sites with the same mistake, where a kernel that wrongly
-accepted an invalid setting would print "fail" and the script would still exit 0. I fixed each
-one following the file's own convention. The commit is `912e6e5`.
+That line took eight versions and about two weeks to land, and it taught me more about kernel
+review than anything else I did. I will come back to it. First, how I got there.
 
-## What the community taught me
+Between mid-September and early December 2026, ten of my patches were accepted into upstream
+trees, and several more are still in review. I had never contributed to open source before
+this year. This post is for someone in that position: you know some C, you have taken an
+operating systems course, and you suspect the kernel is beyond you. Here are the real bugs,
+what I got wrong, and what I would do again.
 
-**From mentors, the direction that mattered.** Shuah's advice moved me from reading to
-patching, and later from syzbot archaeology to kselftest, where my work could actually land.
+## Ten patches, and where they landed
 
-**From maintainers, more than I paid for.** Every review comment was a free senior review,
-and each cycle visibly improved the next patch. Moving from a one-line warning fix to a
-parser change, and from a single patch to a version-eight series, is a skill that only comes
-from being corrected in public.
+<figure class="fig">
+  <div class="fig-frame">
+    <table>
+      <thead>
+        <tr><th scope="col">Tree</th><th scope="col">Patches</th><th scope="col">What they fix</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>mainline</td><td>3</td><td>amdgpu kernel-doc, the <code>context_lock_struct()</code> parser fix, a 9p header warning</td></tr>
+        <tr><td>net-next</td><td>5</td><td>kselftest: swallowed failures, a lying diagnostic, an unhandled timeout</td></tr>
+        <tr><td>drm-next</td><td>1</td><td>amdgpu display: unused register typedefs</td></tr>
+        <tr><td>docs-next</td><td>1</td><td>kernel-doc parser: the <code>struct_group_tagged()</code> regression</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption><span class="fig-num">Figure 2.</span> Ten accepted patches, by the tree each
+  one is in today. Every one is a fix; none is a spelling or formatting change.</figcaption>
+</figure>
 
-**From other mentees, the reminder that everyone starts scared.** The people in the cohort
-were not further along than me; they were asking the same questions a week earlier. Explaining
-what I had just learned was usually the fastest way to find out whether I had understood it.
+The five kselftest patches are the ones I would point at first, because they change what a
+test reports rather than what a kernel does. They are in `arp_ndisc_evict_nocarrier`,
+`reuseport_addr_any`, `sk_connect_zero_addr` and two in `veth.sh`. The two amdgpu patches are
+in the display driver; the two kernel-doc parser patches are in the tool that reads kernel
+source and produces documentation. The 9p patch,
+[`d037e9c1b40c`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=d037e9c1b40c2),
+came from reading a kernel-doc warning in `fs/9p/v9fs.h`, which is also how the parser work
+started. Three of the ten are already in mainline; the rest are queued in the trees that feed
+the next merge window. Several more patches are still in review, including a Wi-Fi locking fix
+I will describe below.
 
-**From bots, leads rather than verdicts.** Automated review flagged a claim in my own test
-series that turned out to be right for the wrong reason: the test assumed `nproc + 1` channels
-must be invalid, but the kernel enforces `num_possible_cpus()`, so under `taskset` the
-"invalid" value is valid and the test false-fails on a correct kernel. I checked every link of
-that claim against the source before acting on it, and derived the bound from the kernel's own
-maximum instead.
+## Where I started
 
-## How a patch reaches mainline
+I studied computer engineering, and for a while I did what many of us do: I chased whatever
+looked like the frontier. AI research first, then blockchain hackathons, which are everywhere
+in Nigeria. I did not win any of them, but I learned how to organise people and pitch a
+product. What I did not learn was how the systems underneath actually work, and I could see
+that the people who won, and the engineers I admired, did understand them. I was jumping from
+trend to trend and burning out.
+
+So I picked the Solana virtual machine as the thing to understand. Within a few weeks I
+noticed it looked a lot like an operating system: the vocabulary, the shape of the stack, and
+the way engineers reviewed each other's work, which turned out to be downstream of Linux
+kernel development. I went backwards through the prerequisites: Beej's Guide to Network
+Programming for sockets, Mara Bos's *Rust Atomics and Locks* for memory ordering, Jon
+Gjengset's livestreams and then my own TCP stack built from the RFCs, and MIT 6.S081, where I
+worked on xv6 and added memory mapping, a larger page table, more blocks per inode, and a
+character driver. Then I applied to the Linux Foundation's mentorship program, which I had
+found while reading operating systems papers, and was accepted without a single accepted
+patch. The program also had us take the Linux Foundation's LFD103 course on kernel
+development conventions, Git, builds, testing and submitting patches.
 
 <figure class="flow">
   <p class="flow-row">
-    <span class="flow-box">your tree</span>
-    <span class="flow-box">public review</span>
-    <span class="flow-box">maintainer tree</span>
-    <span class="flow-box">linux-next</span>
-    <span class="flow-box">mainline</span>
+    <span class="flow-box">Solana VM</span>
+    <span class="flow-box">sockets &amp; locks</span>
+    <span class="flow-box">TCP from the RFCs</span>
+    <span class="flow-box">6.S081 / xv6</span>
+    <span class="flow-box">LKMP</span>
   </p>
-  <figcaption>Nobody merges your patch for you. It moves one tree at a time, in public, and
-  every step can send it back.</figcaption>
+  <figcaption><span class="fig-num">Figure 3.</span> The chain of prerequisites. Each step
+  only became legible because of the one before it.</figcaption>
 </figure>
 
-The loop around each step is the part nobody warns you about: reproduce it, fix the smallest
-thing that is actually wrong, run the tests, run `checkpatch.pl`, find the maintainers with
-`get_maintainer.pl`, send with `git send-email`, then answer review until the thread goes
-quiet. Most of my time went into proving the problem rather than writing the fix.
+## I arrived scared, so I read
 
-## If you are starting in Nigeria
+The kernel is enormous, and I arrived scared. My answer was to hedge. I read a book on the
+kernel module system, chapters of Robert Love's *Linux Kernel Development*, *Linux Device
+Drivers*, documentation and conference talks. I never finished any of them cover to cover.
+After a month and a half or two, I told my mentor, Shuah Khan, what I was doing. Her advice
+was to stop reading and start contributing. In hindsight, I had spent too much time on it.
 
-The kernel documentation has a path for this, and it is worth reading in order rather than
-guessing. Start at the [development process index](https://docs.kernel.org/process/index.html),
-which links the six documents I used most: `howto`, `development-process`,
-`submitting-patches`, `submit-checklist`, `coding-style` and `email-clients`. Then, by
-subsystem:
+Around then I watched an older Kernel Recipes talk by Jonathan Corbet about the work of
+keeping the kernel documentation healthy. My interests were networking, NICs and PCIe
+drivers, not docs. But documentation warnings are a low-risk way to touch real code, so I ran
+`make htmldocs` on the latest tree and started reading what it complained about.
 
-- [How to write kernel documentation](https://docs.kernel.org/doc-guide/index.html) — the
+The reading was not wasted. Later, Rami Rosen's *Linux Kernel Networking* and my own TCP
+stack are what made core networking code readable. But I should have started sending patches
+earlier.
+
+## A warning is a question
+
+My first accepted patch, [`5119c211`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=5119c2114595b), fixed kernel-doc warnings in `amdgpu_display_manager`:
+four struct members with no description, and one description naming a member that no longer
+existed. I added the missing `@member` lines, renamed the stale one, and re-ran kernel-doc
+until it printed nothing.
+
+The second was more interesting. The docs build failed with `Cannot parse struct or union!`
+on `struct debugfs_cancellation` after it had been wrapped in the `context_lock_struct()`
+macro. That is not a documentation problem. It is a bug in `scripts/kernel-doc`, which reads
+source line by line through a state machine, gathers a declaration, rewrites kernel-specific
+macros with ordered transforms, and only then extracts structure. Reading the parser, I saw
+that struct transforms were applied to the member list but never to the whole declaration,
+while function and variable declarations did the opposite. I added a transform that expands
+`context_lock_struct()` into a plain struct, and applied struct transforms to the whole
+declaration before splitting. I checked it with the kdoc unit tests
+(`tools/unittests/run.py`), a clean run on the header, and a diff of the output with and
+without my change to make sure nothing else moved. That became
+[`2d72a4c`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=2d72a4c09867a).
+
+<figure class="flow">
+  <p class="flow-row">
+    <span class="flow-box">source line</span>
+    <span class="flow-box">state machine</span>
+    <span class="flow-box">macro transforms</span>
+    <span class="flow-box">declaration parser</span>
+    <span class="flow-box">output</span>
+  </p>
+  <figcaption><span class="fig-num">Figure 4.</span> The kernel-doc pipeline. The parser
+  never runs the C preprocessor, so every kernel macro has to be rewritten by hand, in
+  order, before a declaration can be read.</figcaption>
+</figure>
+
+### The regression that taught me the most
+
+The third parser patch, [`f721dc58`](https://git.kernel.org/pub/scm/linux/kernel/git/docs/linux.git/commit/?id=f721dc58de57e), is the one I would show another engineer.
+
+`struct_group_tagged(TAG, NAME, MEMBERS...)` declares the same bytes two ways: an anonymous
+view, so code can write `pp->order`, and a named view, so code can write `pp->fast.order` or
+take the size of a group. Roughly:
+
+```c
+union {
+	struct { MEMBERS } ATTRS;
+	struct TAG { MEMBERS } ATTRS NAME;
+} ATTRS
+```
+
+kernel-doc never runs the C preprocessor. It rewrites macros with regexes and then parses the
+result. In `struct page_pool_params`, the documentation names both `@fast` and the members
+inside it, and the build reported:
+
+```text
+WARNING: ./include/net/page_pool/types.h:105 Excess struct member 'fast' description in 'page_pool_params'
+```
+
+This bug had been fixed once, in the old Perl implementation. When the tool was rewritten in
+Python and the group macros were simplified to an anonymous `struct { MEMBERS };`, the name
+was dropped, so `@fast` and `@slow` had nothing to attach to and the bug came back. Randy
+Dunlap had reported it, and the same warnings were in my own htmldocs logs.
+
+The fix needed two hunks:
+
+```python
+# xforms_lists.py: keep the tag and the member name
+(CMatch("struct_group_tagged"), r"struct \1 { \3+ } \2;")
+
+# kdoc_parser.py: let @order match fast.order
+if param_name in parameterlist or \
+    any(actual.endswith('.' + param_name) for actual in parameterlist):
+```
+
+The first hunk keeps the tag and name. That alone is not enough: members are now recorded as
+`fast.order`, so a plain `@order` tag looks like an excess description unless validation
+accepts the short form. I know both are needed because the first hunk alone gave me eleven
+warnings, with hints like "did you mean fast.order". With both, `kernel-doc -v` on
+`page_pool/types.h` printed zero warnings, eight other files with known warnings had
+identical counts before and after, and the parser test suite passed all 74 tests. I added a
+regression test modelled on `page_pool_params`. Randy was credited as reporter, Takano
+Mitsuhiro tested it, and Jon Corbet applied it.
+
+A separate series that moves tracepoint and syscall macro handling onto the token-aware
+`CMatch` helper is still in review, after Mauro Carvalho Chehab asked for `CMatch` rules
+instead of more regex code.
+
+What I took from this: build output is a bug feed that anyone can read. A warning is a
+question, and if you follow it down far enough you end up in real logic.
+
+## The one that did not close
+
+Syzbot is the kernel's automated bug reporter. It runs the syzkaller fuzzer on a fleet of
+VMs, and when something crashes it files a [report](https://syzkaller.appspot.com/bug?extid=2ad5f42cd6ca88f0107c)
+with stack traces and often a reproducer. Anyone can pick one up. I spent a long stretch on
+them, mostly in networking and wireless, because I wanted to understand concurrency.
+
+The report that taught me the most was `INFO: task hung in genl_rcv_msg`. A hung task report
+tells you who is waiting, not who is holding. So I read the stack of every CPU at the moment
+of the hang and found a lock inversion in cfg80211, the kernel's wireless configuration
+layer. It sits between userspace, through the nl80211 netlink interface, and Wi-Fi drivers,
+and it owns the regulatory rules about which channels a radio may use. Each radio is a
+`wiphy`, and each has its own mutex, `wiphy.mtx`.
+
+In plain terms: one task holds the big network lock and wants a radio's lock, while another
+holds the radio's lock and wants the big network lock. Neither can move.
+
+<figure class="fig">
+  <div class="fig-frame">
+    <div class="lanes">
+      <div class="lane">
+        <p class="fig-label">Registration path</p>
+        <p class="node">holds rtnl_mutex</p>
+        <p class="arrow">&darr; wants</p>
+        <p class="node">wiphy.mtx</p>
+        <p class="arrow">&darr; held by the workqueue</p>
+      </div>
+      <div class="lane">
+        <p class="fig-label">Wi-Fi workqueue</p>
+        <p class="node">holds wiphy.mtx</p>
+        <p class="arrow">&darr; wants</p>
+        <p class="node">rtnl_mutex</p>
+        <p class="arrow">&darr; held by registration</p>
+      </div>
+    </div>
+  </div>
+  <figcaption><span class="fig-num">Figure 5.</span> The ABBA cycle. Each lane waits for a
+  lock the other already holds, so neither can finish.</figcaption>
+</figure>
+
+In the kernel it looked like this:
+
+- On registration, `reg_process_self_managed_hints()` runs under `rtnl_mutex` (and usually
+  the generic netlink lock). It walks every radio in the system and takes each radio's
+  `wiphy.mtx`, even a radio with nothing to process.
+- Meanwhile, a background Wi-Fi worker already holds one radio's `wiphy.mtx` and needs
+  `rtnl_mutex` to shut down or adjust interfaces.
+
+Both wait forever. The task syzbot reported, stuck in `genl_rcv_msg`, was a victim queued
+behind them, not the cause. An earlier commit by Johannes Berg,
+[`f4e72e375807`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f4e72e3758072),
+had moved channel checks into per-wiphy workers to shorten how long RTNL is held. That helped, but it
+did not remove this inversion.
+
+My patch stops taking each radio's lock inside the RTNL loop. Radios with nothing pending are
+skipped, and the rest get a per-wiphy work item that runs later holding only the radio's lock:
+
+```c
+for_each_rdev(rdev) {
+	bool has_hint;
+
+	spin_lock(&reg_requests_lock);
+	has_hint = !!rdev->requested_regd;
+	spin_unlock(&reg_requests_lock);
+
+	if (!has_hint)
+		continue;
+
+	wiphy_work_queue(&rdev->wiphy, &rdev->reg_self_managed_wk);
+}
+```
+
+After the test run I audited what I had submitted and found three problems in my own patch. I
+had changed `is_wiphy_all_set_reg_flag()` in a way that altered behaviour for radios with no
+interfaces. I was calling `reg_check_channels()` unconditionally, which arms a 60 second
+timer even when no hint was applied. And I was not cancelling the queued work in
+`wiphy_regulatory_deregister()`. I fixed all three, and I also corrected the commit title in
+my `Fixes:` tag, which I had written wrong.
+
+Under `#syz test`, the original hang never appeared and lockdep stayed silent. About eleven
+minutes in, the run died on a different report, `INFO: task hung in addrconf_dad_work`. Both
+victim tasks were waiting for RTNL. There was no lockdep cycle, and the console showed a
+bridge packet storm: thousands of suppressed rate-limit callbacks every five seconds on a
+two-CPU VM. My reading is that the test VM was drowning, not that my patch had recreated the
+deadlock. But that is a reading, and the bug stayed open. Closing it properly means touching
+core Wi-Fi locking that many drivers rely on, so I stepped back. The patch is still in
+review, and I do not know yet whether it is right.
+
+### Kernel C is not userspace C
+
+No function in that cycle is wrong on its own. In userspace you mostly ask what a function
+does. In the kernel you also ask which context it runs in (process, softirq, a workqueue),
+whether it can sleep, which locks are held when it is called, and who owns an object and for
+how long. Lock order is a property of the whole system, and no single function shows it to
+you. That is what I mean when I say the barrier is not C. It is invariants.
+
+## Doing this on a laptop
+
+My machine is an Intel Core i5-8350U with 16 GB of RAM, running Ubuntu under WSL2 on Windows.
+Inside WSL2 I had roughly six CPUs and 7 to 8 GB, and KVM worked some days and not others.
+That shaped which bugs I could attempt:
+
+- The KASAN build for a use-after-free in `media_request_release` never finished. The link
+  step ran for over three hours, and my machine rebooted before it completed. I had the root
+  cause and a fix, but no verification, so I did not send it.
+- The KMSAN bug needed a toolchain I did not have, and the CM109 USB bug needed USB
+  emulation I could not build in the time available.
+- I wrote a small script to free memory between builds, and I kept guests lean: trimmed
+  configs, BusyBox initramfs images that boot in seconds, virtme-ng for quick boots, and QEMU
+  for everything else.
+- With no RDMA hardware, I built the RXE-over-veth lab, and that is how I found the veth bug.
+
+I also set up syzkaller locally on WSL2 and QEMU. The guests booted but SSH timed out, because
+the guest renamed `eth0` to `ens4` and the image expected `eth0`; booting with
+`net.ifnames=0` fixed it. My first kernel had no TUN, veth, bridge or Wi-Fi simulation
+options, so the fuzzer could not exercise networking until I enabled them. Later, smoke tests
+died with `SYZFAIL: failed to recv rpc`. That looks like a crash, but it had no kernel stack
+trace. The executor inside the guest was dying, once from the namespace sandbox fighting
+systemd over cgroups, and once from a coverage-filter setting. A crash without a kernel stack
+trace is a lab problem, not a trophy.
+
+I never got a real kernel bug out of my local fuzzing. I think that is the honest answer for
+anyone starting on a laptop: running syzkaller yourself teaches you the tooling, and public
+syzbot reports are where the bugs are.
+
+### Near misses
+
+- `WARNING in stack_depot_save_flags`: I proved the warning fires by design, reproduced it in
+  QEMU, and changed `WARN_ONCE` to `pr_warn_once`. Before sending, I searched lore and found
+  the identical fix posted a week earlier.
+- `WARNING in nf_ct_bridge_post`: I had the root cause from the call trace (VLAN-tagged
+  packets reach the refragment path with a non-IP protocol). A competing patch appeared ten
+  hours before mine.
+- `WARNING in __rxe_cleanup`: I audited the whole shutdown path, ruled out three suspects,
+  and never had a reproducer.
+
+Searching lore before you write a patch is the cheapest habit in this post.
+
+## Eight versions of one line
+
+I sent the one-line fix on November 15. Then the real education started.
+
+### The wrong Fixes tag
+
+I tagged the patch with the commit I thought introduced the bug. A review bot said that was
+wrong: the missing `ret=1` came from a 2021 commit,
+[`1ec2230fc721`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=1ec2230fc721e),
+which added the original `chk_channels()`. I checked it myself rather than trusting the bot, and the bot was right. My
+mistake was a shallow clone. In a shallow clone the oldest commit has no parents, so
+`git show` makes the whole file look like it was added there, and `git log -G` points at it.
+Tianyi Gao, who wrote the commit I had blamed, confirmed the bug had been there since v5.15.
+The rule I took away is that in a shallow clone, the boundary commit tells you nothing about
+who introduced a line.
+
+### Three more swallowed failures
+
+Tianyi read the file and found three more checks with the same defect: the bad setting tests
+print `fail - set operation successful ?!?` and never set `ret`. I proved it with a harness
+that extracts the real function from the file and stubs `ip` and `ethtool` to always succeed,
+which simulates a kernel that wrongly accepts the invalid setting. Three fail lines, exit 0.
+
+### A bot finding I had to verify
+
+The review bot also pointed out that once failures propagate, one test could fail on a
+correct kernel. The test asserts that `nproc + 1` TX channels is invalid, but the kernel
+enforces `num_possible_cpus()`. Under `taskset` or a cpuset, `nproc` is smaller than the real
+limit, so the "invalid" value is actually valid, the set succeeds, and the test now fails. I
+walked each link of that claim through the source: `veth_get_num_queues()` returns the
+possible CPU count, `veth_set_channels()` has no upper bound of its own, and the ethtool core
+rejects only values above `max_tx`. Then I proved it in a guest. The real `ethtool -l` output,
+trimmed:
+
+```text
+Pre-set maximums:
+RX:             4
+TX:             4
+Current hardware settings:
+RX:             1
+TX:             1
+```
+
+The fix derives the invalid value from the kernel's own maximum instead of from `nproc`:
+
+```bash
+MAX_TX=`ip netns exec $NS_DST ethtool -l veth$DST |\
+	grep TX: | head -n 1 | awk '{print $2}'`
+ip netns exec $NS_DST ethtool -L veth$DST tx $((MAX_TX + 1)) 2>/dev/null
+```
+
+Under `taskset -c 0` on a 4-CPU guest, the old logic failed on a correct kernel and the new
+logic passed. Tianyi ran it independently on arm64 and saw the same.
+
+### Testing the test
+
+A green run proves nothing if the test cannot fail. So I corrupted one expectation on
+purpose and ran the fixed and unfixed scripts side by side:
+
+| Script | Expectation | Exit status |
+|---|---|---:|
+| Fixed | Correct | 0 |
+| Fixed | Deliberately wrong | 1 |
+| Unfixed | Deliberately wrong | 0 |
+
+The last row prints the identical fail line and still exits 0. That is the whole bug in one
+row.
+
+### Review shaped the series
+
+Tianyi asked for the `nproc` fix to go first, so that no commit in the series can false-fail
+on a correct kernel. Every prefix of a series has to be correct, not just the tip. Hangbin
+Liu asked why it was two patches when both fixed the same test, and he was right, so I
+squashed them. Jakub Kicinski asked for everything to go to net-next with the `Fixes:` tags
+removed: these are selftest-only changes, and a `Fixes:` tag invites backports that no
+released kernel needs. Willem de Bruijn asked for a rebase after upstream changes to
+`veth.sh` landed, keeping the `Reviewed-by` and `Tested-by` tags. The two commits that landed
+are [`8c7c33b`](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=8c7c33b40c103)
+and [`912e6e5`](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=912e6e578d919).
+
+<figure class="fig">
+  <div class="fig-frame">
+    <table>
+      <thead>
+        <tr><th scope="col">Version</th><th scope="col">What changed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>v1</td><td>one-line fix sent, wrong <code>Fixes:</code> tag</td></tr>
+        <tr><td>v2</td><td>tag corrected after the bot review</td></tr>
+        <tr><td>v3</td><td>three more swallowed failures, found by Tianyi</td></tr>
+        <tr><td>v4</td><td><code>nproc</code> bound derived from the kernel max, commits reordered</td></tr>
+        <tr><td>v5</td><td>retargeted to net-next, <code>Fixes:</code> tags dropped</td></tr>
+        <tr><td>v6</td><td>squashed into two patches</td></tr>
+        <tr><td>v7</td><td>subject numbering repaired after a slip of mine</td></tr>
+        <tr><td>v8</td><td>rebased, review tags kept, merged</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption><span class="fig-num">Figure 6.</span> One line, eight versions, sixteen days.
+  Most of the versions changed the proof, not the fix.</figcaption>
+</figure>
+
+### My own mistakes
+
+I lost a net subject prefix on one patch in v4 and the `1/2` numbering on another in v6. Both
+times I had regenerated a single patch instead of the whole series. After the second time I
+wrote a small script that checks subject prefixes and numbering across every file, runs
+checkpatch, and confirms each patch applies. I run it before every send.
+
+One more thing from the lab. For hours my test guest's `grep` seemed to try to resolve
+hostnames over the network. I had copied the host's `ping` onto a BusyBox symlink with
+`cp -a`, which followed the symlink and overwrote BusyBox itself, so every applet name was
+running `ping`. Both binaries were 89,800 bytes, and the matching size was the clue I
+dismissed the first time. Debugging a test environment is part of the job.
+
+## The review comment I did not understand
+
+One of my amdgpu patches removed unused typedefs in `cgs_common.h`. Christian König, from
+AMD, replied that the typedefs should simply go. My worry was that the kernel-doc comments on
+them were the only prose describing the MMIO versus indirect register split and the return
+values. Instead of guessing for v2, I asked where that prose should live.
+
+The clearest answer did not come from a maintainer. Arnaud Bonnet, a fellow mentee who had
+spoken up in our mentorship meeting because the answer was not clear, emailed me an
+explanation of what Christian most likely wanted and laid out the options: drop the comments
+(he suspected they were leftovers from when CGS was introduced), move them onto the macros,
+or document the members on `struct cgs_ops`. Shuah confirmed it matched what she had said in
+office hours.
+
+I tried the macro option against `scripts/kernel-doc` first. It traded the old warnings for
+new parameter mismatches, because the macros take `(dev, offset)` while the comments describe
+`@cgs_device`. So I documented the members on `struct cgs_ops` and also the members of
+`struct cgs_firmware_info`. Christian reviewed it, Arnaud tested it, and Alex Deucher merged
+it as [`d81650e6`](https://gitlab.freedesktop.org/drm/kernel/-/commit/d81650e6ca407).
+
+What I took from this: when a review comment is ambiguous, ask someone who was in the room
+before you send v2 with a guess. And check a suggestion against the tool before you accept or
+reject it, even when it comes from someone more experienced than you.
+
+## What the cases have in common
+
+- **Exit status is the contract.** Output text is advisory. A check that prints `fail` and
+  exits 0 is worse than no check.
+- **Prove it with something that can fail.** Failing-first demonstrations, mock harnesses
+  that use the real bytes, and deliberately corrupted inputs are all cheap.
+- **Copy the file's convention before inventing one.** My `&& { ...; } ||` chains ran past 80
+  columns and ignored the file's own if/else style. Tianyi sent me back to match it.
+- **Check lore, and check who introduced the bug.** Three of the bugs I was working on had
+  already been claimed, by a week, ten hours, and fourteen days, and one `Fixes:` tag I
+  wrote was wrong because of a shallow clone.
+- **Treat a bot's claim as a lead.** Verify each link in the source. One bot finding was
+  wrong in its tag and right in its substance.
+- **Know when to stop.** The Wi-Fi bug needed changes to code that many drivers depend on,
+  and a half-verified change there is worse than silence.
+
+## If you are starting where I started
+
+Start with the kernel's own process documentation, in order: the
+[development process index](https://docs.kernel.org/process/index.html) links
+[howto](https://docs.kernel.org/process/howto.html),
+[development-process](https://docs.kernel.org/process/development-process.html),
+[submitting-patches](https://docs.kernel.org/process/submitting-patches.html),
+[submit-checklist](https://docs.kernel.org/process/submit-checklist.html),
+[coding-style](https://docs.kernel.org/process/coding-style.html) and
+[email-clients](https://docs.kernel.org/process/email-clients.html). Then pick a door:
+
+- [Writing kernel documentation](https://docs.kernel.org/doc-guide/index.html) is the
   fastest route to a first patch, because warnings are plentiful and low-risk.
-- [Kernel selftests](https://docs.kernel.org/dev-tools/kselftest.html) — tests that are allowed
-  to be wrong, which means real bugs in them get fixed.
-- [Networking](https://docs.kernel.org/networking/index.html) and
-  [Core API](https://docs.kernel.org/core-api/index.html) — once you have a subsystem in mind.
+- [Kernel selftests](https://docs.kernel.org/dev-tools/kselftest.html) are tests that are
+  allowed to be wrong, which means real bugs in them get fixed.
+- [Networking](https://docs.kernel.org/networking/index.html) and the
+  [Core API](https://docs.kernel.org/core-api/index.html), once you have a subsystem in mind.
 
-Three habits made the difference for me. Read the code before the documentation when they
-disagree, because the code is what runs. Reproduce everything in a virtual machine — QEMU with
-a trimmed config and a BusyBox initramfs boots in seconds, and it removes the fear of breaking
-something. And check lore before you write a patch; twice I was a week late, and both times
-lore told me so.
+Where the work is, roughly from easiest to hardest:
 
-Where the work is, roughly in order of how hard it is to start:
+1. Documentation build warnings and kernel-doc parser bugs.
+2. kselftest fixes: wrong assertions, failures that never reach the exit status, diagnostics
+   that blame the wrong step.
+3. syzbot reports that have a reproducer, after you have searched lore.
+4. Subsystem work: NIC drivers and netdev, DRM, tracing and eBPF, memory.
 
-- Documentation build warnings (`make htmldocs`) and kernel-doc parser bugs — low risk,
-  plentiful, and a real subsystem.
-- kselftest fixes: assertions that are wrong for the right reason, failures that never reach
-  the exit status, tests that print a diagnostic and carry on.
-- syzbot triage, but only reports with a working reproducer, and only after checking lore.
-- Then subsystem work proper: NIC drivers and netdev, DRM, tracing and eBPF, memory and CXL.
+Some habits that worked for me. Read the code before the documentation when they disagree,
+because the code is what runs. Reproduce in a virtual machine, where nothing you break
+matters. Write the failing demonstration first. Learn the review loop: reproduce, fix the
+smallest thing that is actually wrong, run the tests and `checkpatch.pl`, find maintainers
+with `get_maintainer.pl`, send with `git send-email`, and answer review until the thread goes
+quiet.
 
-## What I am working on now
+{% comment %}
+TODO (author): add two or three sentences here on getting Gmail, git send-email and lore
+working before the first patch, since this blocks a lot of beginners. Leave this comment in
+the draft until written; it will not render.
+{% endcomment %}
 
-Kernel work pulled me toward the parts of the stack where memory and the network meet: NIC
-drivers, PCIe, RDMA, and memory systems. I am building a simulator for remote memory and
-KV-cache tiering, which lets me study placement policies across local DRAM and a remote
-fabric inspired by CXL and RDMA without needing the hardware, and I keep one foot in AI
-infrastructure through coursework in AI systems and fast.ai's deep learning course. The
-question underneath all of it is the same one I started with: how does the machine actually
-work, and how do you prove it.
+This worked on a mid-range laptop under WSL2, with pain. If you can run native Linux, do. My
+working notes are in a public repo at
+[github.com/ENuel20/notes](https://github.com/ENuel20/notes). They are written for me, not for
+you, so expect them to be rough.
 
-I am grateful to Shuah Khan for the direction and the patience, to the maintainers who
-reviewed my patches, and to the kernel community, which lets a stranger with no commits turn
-up, be wrong in public, and eventually be right.
+## Thank you, and what is next
+
+Thank you to Shuah Khan, who told me to stop reading and start, and who steered me toward
+kselftest when syzbot was not working. Thank you to Jonathan Corbet and Randy Dunlap, who
+made the docs work feel welcome. Thank you to Christian König and Alex Deucher on the amdgpu
+side, and to Arnaud Bonnet for explaining a review comment I could not read. Thank you to
+Tianyi Gao, Hangbin Liu, Jakub Kicinski and Willem de Bruijn for being patient through eight
+versions of a one-line fix, to Mauro Carvalho Chehab for the `CMatch` guidance, and to Takano
+Mitsuhiro for testing. And thank you to the maintainers and reviewers I have not named: you
+let a stranger with no commits show up, be wrong in public, and eventually be right.
+
+The honest summary is that I know less than I thought I did, and the kernel is too large for
+any one person to know. What I can do is read carefully, reproduce, prove, and get through
+review.
+
+Next I want to work on networking in high-performance and data-center settings, especially
+RDMA, InfiniBand and Wi-Fi, where I want to deepen what I started here. I am looking for an
+internship or junior role in kernel or systems engineering. I also keep up with AI research
+on the side, because I care about how those systems run at scale, but that is another post.
+If any of this is your area and you would like to talk, my contact details are on this site.
+
+{% comment %}
+LINKS THE AUTHOR WILL SUPPLY. Paste the URL beside each line and I will place it in the text.
+  1. LKMP mentee blog collection page (the wiki page listing mentee posts).
+  2. LKMP programme page for the 2026 cohort.
+  3. LFD103 course page.
+  4. MIT 6.S081 course page.
+  5. Beej's Guide to Network Programming.
+  6. Mara Bos, Rust Atomics and Locks.
+  7. Jon Gjengset's TCP-from-scratch livestream.
+  8. Rami Rosen, Linux Kernel Networking.
+  9. syzkaller / syzbot documentation page.
+ 10. Sashiko, the review bot named twice above.
+ 11. Public lore thread for the cfg80211 patch, if it has been posted.
+ 12. A contact link or email for the closing paragraph, if you want one.
+{% endcomment %}
