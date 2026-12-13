@@ -31,14 +31,12 @@ toc:
 
 ## The bug I was not looking for
 
-I was inside a QEMU guest, running a lab I had built to reproduce a syzbot warning that came
-with no reproducer. The warning was in `__rxe_cleanup`: a queue pair reference that survives
-a fifty-second wait and is then force freed.
-
-RDMA (remote direct memory access) is normally a hardware feature. RXE is its software
-implementation, and it runs on top of ordinary network devices, so the lab needed no hardware
-at all: one guest, two network namespaces pretending to be two machines, a veth pair (virtual
-Ethernet) between them, and an RDMA device on each end.
+I was inside a QEMU guest, running a lab I had built to chase a different bug. I had no RDMA
+hardware, although the bug could do without. I used RXE, the software implementation of RDMA
+(remote direct memory access), on top of a veth pair (virtual Ethernet) in two network
+namespaces that pretended to be two machines. The target was a syzbot warning in
+`__rxe_cleanup`: a queue pair reference that survives a fifty-second wait and is then force
+freed.
 
 <figure class="fig">
   <div class="host">
@@ -61,8 +59,7 @@ Ethernet) between them, and an RDMA device on each end.
           <p class="node">rxe1</p>
         </div>
       </div>
-      <p class="fig-note">Each end of the cable is a separate device inside its own
-      namespace, so the two sides speak RDMA to each other with no hardware involved.</p>
+      <p class="fig-note">The two veth ends are one virtual cable.</p>
     </div>
   </div>
   <figcaption><span class="fig-num">Figure 1.</span> The lab. Two namespaces inside one
@@ -386,7 +383,7 @@ That shaped which bugs I could attempt:
 - I wrote a small script to free memory between builds, and I kept guests lean: trimmed
   configs, BusyBox initramfs images that boot in seconds, virtme-ng for quick boots, and QEMU
   for everything else.
-- The RXE-over-veth lab needed no hardware at all, which is how the veth bug came out of it.
+- With no RDMA hardware, I built the RXE-over-veth lab, and that is how I found the veth bug.
 
 I also set up syzkaller locally on WSL2 and QEMU. The guests booted but SSH timed out, because
 the guest renamed `eth0` to `ens4` and the image expected `eth0`; booting with
