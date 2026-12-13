@@ -281,6 +281,8 @@ a:focus { outline: 2px solid #000000; outline-offset: 2px; }
 .prose .highlight .s1,
 .prose .highlight .s2 { color: #d8d8d8; }
 .prose .highlight .gi { font-weight: 700; }
+/* the added line is the point of the excerpt, so invert it rather than colour it */
+.prose .highlight .gi { display: block; background: #ffffff; color: #000000; }
 .prose .highlight .gd { opacity: 0.55; }
 
 .prose blockquote {
