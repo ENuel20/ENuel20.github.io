@@ -189,24 +189,39 @@ patches are still under review, including a Wi-Fi locking fix I describe below.
 
 ## Where I started
 
-I studied computer engineering, and for a while I did what many of us do: I chased whatever
-looked like the frontier. AI research first, then blockchain hackathons, which are everywhere
-in Nigeria. I did not win any of them, but I learned how to organise people and pitch a
-product. What I did not learn was how the systems underneath actually work, and I could see
-that the people who won, and the engineers I admired, did understand them. I was jumping from
-trend to trend and burning out.
+I graduated with a degree in Computer Engineering, having taken courses in microprocessors,
+embedded systems, AI, and robotics. I had some exposure to operating systems, but mostly at a
+theoretical level. I wanted to build enough low-level and systems knowledge to reason
+empirically about distributed systems, articulate technical ideas clearly, and follow deeper
+systems conversations with experienced engineers. I knew there were fundamental systems
+concepts I needed to get comfortable with first.
 
-So I picked the Solana virtual machine as the thing to understand. Within a few weeks I
-noticed it looked a lot like an operating system: the vocabulary, the shape of the stack, and
-the way engineers reviewed each other's work, which turned out to be downstream of Linux
-kernel development. I went backwards through the prerequisites: Beej's Guide to Network
-Programming for sockets, Mara Bos's *Rust Atomics and Locks* for memory ordering, Jon
-Gjengset's livestreams and then my own TCP stack built from the RFCs, and MIT 6.S081, where I
-worked on xv6 and added memory mapping, a larger page table, more blocks per inode, and a
-character driver. Then I applied to the Linux Foundation's mentorship program, which I had
-found while reading operating systems papers, and was accepted without a single accepted
-patch. The program also had us take the Linux Foundation's LFD103 course on kernel
-development conventions, Git, builds, testing and submitting patches.
+I spent some time exploring AI and blockchain, taking courses and participating in hackathons.
+I learned a lot, but became increasingly interested in the infrastructure underneath these
+applications. I wanted to understand the systems themselves and was becoming less interested
+in simply building on top of them.
+
+I initially tried contributing to the Solana Virtual Machine (SVM), which I considered a
+particularly interesting project for studying modern distributed systems. A few weeks in, I
+started recognising concepts from operating systems: isolated execution environments, virtual
+memory, bytecode verification, system-call boundaries, resource limits, and concurrency around
+shared state. Solana's sBPF, for instance, belongs to the same eBPF family used by the Linux
+kernel. These parallels pushed me to understand operating-system primitives and the ecosystem
+more seriously.
+
+I started with [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/), then
+explored concurrency and synchronization through Mara Bos's
+[*Rust Atomics and Locks*](https://marabos.nl/atomics/) and
+[Jon Gjengset's TCP-from-scratch livestream](https://youtu.be/bzja9fQWzdA). I eventually
+attempted [my own TCP stack](https://github.com/ENuel20/trust) using the relevant RFCs. From
+there, I moved to MIT's 6.S081 operating systems course, where I worked on
+[xv6](https://github.com/ENuel20/xv6-6s081), extending its memory-mapping capabilities,
+implementing copy-on-write using page faults, and writing a character device driver, among
+other things.
+
+After the course, I applied to the Linux Kernel Mentorship Program (LKMP), which I had
+discovered while studying operating systems. I was accepted despite having no previous
+open-source contributions, let alone an accepted Linux kernel patch.
 
 <figure class="flow">
   <p class="flow-row">
@@ -687,14 +702,11 @@ If any of this is your area and you would like to talk, my contact details are o
 LINKS THE AUTHOR WILL SUPPLY. Paste the URL beside each line and I will place it in the text.
   1. LKMP mentee blog collection page (the wiki page listing mentee posts).
   2. LKMP programme page for the 2026 cohort.
-  3. LFD103 course page.
-  4. MIT 6.S081 course page.
-  5. Beej's Guide to Network Programming.
-  6. Mara Bos, Rust Atomics and Locks.
-  7. Jon Gjengset's TCP-from-scratch livestream.
-  8. Rami Rosen, Linux Kernel Networking.
-  9. syzkaller / syzbot documentation page.
- 10. Sashiko, the review bot named twice above.
- 11. Public lore thread for the cfg80211 patch, if it has been posted.
- 12. A contact link or email for the closing paragraph, if you want one.
+  3. LFD103 course page. NOTE: the rewritten "Where I started" no longer mentions LFD103.
+  4. MIT 6.S081 course page (the xv6 repo is already linked to your own work).
+  5. Rami Rosen, Linux Kernel Networking.
+  6. syzkaller / syzbot documentation page.
+  7. Sashiko, the review bot named twice above.
+  8. Public lore thread for the cfg80211 patch, if it has been posted.
+  9. A contact link or email for the closing paragraph, if you want one.
 {% endcomment %}
