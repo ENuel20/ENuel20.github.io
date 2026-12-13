@@ -35,8 +35,10 @@ I was inside a QEMU guest, running a lab I had built to chase a different bug. I
 hardware, although the bug could do without. I used RXE, the software implementation of RDMA
 (remote direct memory access), on top of a veth pair (virtual Ethernet) in two network
 namespaces that pretended to be two machines. The target was a syzbot warning in
-`__rxe_cleanup`: a queue pair reference that survives a fifty-second wait and is then force
-freed.
+`__rxe_cleanup`. RXE frees a queue pair (the object two RDMA endpoints send through) only
+when the last reference to it is dropped, and on teardown it waits fifty seconds for that to
+happen. When the reference never came back, the kernel warned and freed the object anyway,
+leaving something able to touch freed memory later.
 
 <figure class="fig">
   <div class="host">
