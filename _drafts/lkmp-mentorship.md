@@ -110,15 +110,61 @@ what I got wrong, and what I would do again.
 
 <figure class="fig">
   <div class="fig-frame">
-    <table>
+    <table class="patch-table">
       <thead>
-        <tr><th scope="col">Tree</th><th scope="col">Patches</th><th scope="col">What they fix</th></tr>
+        <tr><th scope="col">Patch</th><th scope="col">Tree</th><th scope="col">What it fixes</th></tr>
       </thead>
       <tbody>
-        <tr><td>mainline</td><td>3</td><td>amdgpu kernel-doc, the <code>context_lock_struct()</code> parser fix, a 9p header warning</td></tr>
-        <tr><td>net-next</td><td>5</td><td>kselftest: swallowed failures, a lying diagnostic, an unhandled timeout</td></tr>
-        <tr><td>drm-next</td><td>1</td><td>amdgpu display: unused register typedefs</td></tr>
-        <tr><td>docs-next</td><td>1</td><td>kernel-doc parser: the <code>struct_group_tagged()</code> regression</td></tr>
+        <tr>
+          <td><a href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=5119c2114595b"><code>5119c211</code></a></td>
+          <td>mainline</td>
+          <td>amdgpu display: kernel-doc warnings in <code>amdgpu_display_manager</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=2d72a4c09867a"><code>2d72a4c0</code></a></td>
+          <td>mainline</td>
+          <td>kernel-doc: parse <code>context_lock_struct()</code> as a struct declaration</td>
+        </tr>
+        <tr>
+          <td><a href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=d037e9c1b40c2"><code>d037e9c1</code></a></td>
+          <td>mainline</td>
+          <td>9p: kernel-doc warning on <code>enum p9_session_flags</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=3873583557dc8"><code>38735835</code></a></td>
+          <td>net-next</td>
+          <td>kselftest: <code>arp_ndisc_evict_nocarrier</code> swallowed the last failure</td>
+        </tr>
+        <tr>
+          <td><a href="https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=9a3d44e379b60"><code>9a3d44e3</code></a></td>
+          <td>net-next</td>
+          <td>kselftest: <code>reuseport_addr_any</code> reported an <code>epoll_wait</code> timeout</td>
+        </tr>
+        <tr>
+          <td><a href="https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=020b1fd8f186b"><code>020b1fd8</code></a></td>
+          <td>net-next</td>
+          <td>kselftest: <code>sk_connect_zero_addr</code> named the wrong call</td>
+        </tr>
+        <tr>
+          <td><a href="https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=8c7c33b40c103"><code>8c7c33b4</code></a></td>
+          <td>net-next</td>
+          <td>kselftest: <code>veth.sh</code> took the invalid-tx value from <code>nproc</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=912e6e578d919"><code>912e6e57</code></a></td>
+          <td>net-next</td>
+          <td>kselftest: <code>veth.sh</code> <code>chk_channels</code> never set <code>ret</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://gitlab.freedesktop.org/drm/kernel/-/commit/d81650e6ca407"><code>d81650e6</code></a></td>
+          <td>drm-next</td>
+          <td>amdgpu display: unused CGS register typedefs</td>
+        </tr>
+        <tr>
+          <td><a href="https://git.kernel.org/pub/scm/linux/kernel/git/docs/linux.git/commit/?id=f721dc58de57e"><code>f721dc58</code></a></td>
+          <td>docs-next</td>
+          <td>kernel-doc: the <code>struct_group_tagged()</code> regression</td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -126,16 +172,20 @@ what I got wrong, and what I would do again.
   one is in today. Every one is a fix; none is a spelling or formatting change.</figcaption>
 </figure>
 
-The five kselftest patches are the ones I would point at first, because they change what a
-test reports rather than what a kernel does. They are in `arp_ndisc_evict_nocarrier`,
-`reuseport_addr_any`, `sk_connect_zero_addr` and two in `veth.sh`. The two amdgpu patches are
-in the display driver; the two kernel-doc parser patches are in the tool that reads kernel
-source and produces documentation. The 9p patch,
+The five kselftest patches are all networking-related. They fix issues in the tests themselves:
+cases where failures were not reported correctly, diagnostics were misleading, or test inputs
+did not reliably exercise the intended condition. They cover `arp_ndisc_evict_nocarrier`,
+`reuseport_addr_any`, `sk_connect_zero_addr`, and two fixes in `veth.sh`.
+
+The two amdgpu patches concern the display driver, while the two kernel-doc patches fix issues
+in the tooling that parses kernel source and generates documentation. The 9p patch,
 [`d037e9c1b40c`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=d037e9c1b40c2),
-came from reading a kernel-doc warning in `fs/9p/v9fs.h`, which is also how the parser work
-started. Three of the ten are already in mainline; the rest are queued in the trees that feed
-the next merge window. Several more patches are still in review, including a Wi-Fi locking fix
-I will describe below.
+fixes a kernel-doc warning in `fs/9p/v9fs.h`. That was another contribution I found by
+investigating documentation warnings, much like the parser work.
+
+Of the ten patches, three have reached Linus's mainline tree. The remaining seven have been
+accepted into subsystem maintainer trees and are queued for upstream integration. Several other
+patches are still under review, including a Wi-Fi locking fix I describe below.
 
 ## Where I started
 

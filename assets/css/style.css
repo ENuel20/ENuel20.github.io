@@ -296,6 +296,7 @@ a:focus { outline: 2px solid #000000; outline-offset: 2px; }
 .prose th, .prose td { padding: 0.5rem 0.5rem 0.5rem 0; border-bottom: 1px solid #e6e6e6; text-align: left; }
 .prose th + th, .prose td + td { padding-left: 0.75rem; }
 .fig-frame th:first-child, .fig-frame td:first-child { white-space: nowrap; }
+.fig-frame .patch-table th:nth-child(2), .fig-frame .patch-table td:nth-child(2) { white-space: nowrap; }
 
 .prose hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #e6e6e6; }
 
