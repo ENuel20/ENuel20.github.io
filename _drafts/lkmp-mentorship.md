@@ -17,8 +17,10 @@ toc:
     anchor: "a-warning-is-a-question"
   - title: "The one that did not close"
     anchor: "the-one-that-did-not-close"
-  - title: "Doing this on a laptop"
-    anchor: "doing-this-on-a-laptop"
+  - title: "Running syzkaller locally on WSL2"
+    anchor: "running-syzkaller-locally-on-wsl2"
+  - title: "Near misses"
+    anchor: "near-misses"
   - title: "Eight versions of one line"
     anchor: "eight-versions-of-one-line"
   - title: "What the cases have in common"
@@ -523,36 +525,38 @@ abstractions, and the rules governing how everything works together.
 
 I am considering writing a separate post on this.
 
-## Doing this on a laptop
+## Running syzkaller locally on WSL2
 
-My machine is an Intel Core i5-8350U with 16 GB of RAM, running Ubuntu under WSL2 on Windows.
-Inside WSL2 I had roughly six CPUs and 7 to 8 GB, and KVM worked some days and not others.
-That shaped which bugs I could attempt:
+I also set up [syzkaller locally](https://www.youtube.com/watch?v=50XmhnJO5p8&t=2054s) using
+WSL2 and QEMU. Getting it running taught me almost as much about kernel testing infrastructure
+as it did about fuzzing.
 
-- The KASAN build for a use-after-free in `media_request_release` never finished. The link
-  step ran for over three hours, and my machine rebooted before it completed. I had the root
-  cause and a fix, but no verification, so I did not send it.
-- The KMSAN bug needed a toolchain I did not have, and the CM109 USB bug needed USB
-  emulation I could not build in the time available.
-- I wrote a small script to free memory between builds, and I kept guests lean: trimmed
-  configs, BusyBox initramfs images that boot in seconds, virtme-ng for quick boots, and QEMU
-  for everything else.
-- With no RDMA hardware, I built the RXE-over-veth lab, and that is how I found the veth bug.
+My first guests booted, but SSH kept timing out because systemd's predictable network interface
+naming assigned the virtual Ethernet adapter `ens4` instead of the `eth0` expected by the guest
+image. Booting with `net.ifnames=0` fixed that. I also had to rebuild my kernel with the
+necessary networking options enabled, including TUN, veth and bridge support, before syzkaller
+could properly exercise the networking stack.
 
-I also set up syzkaller locally on WSL2 and QEMU. The guests booted but SSH timed out, because
-the guest renamed `eth0` to `ens4` and the image expected `eth0`; booting with
-`net.ifnames=0` fixed it. My first kernel had no TUN, veth, bridge or Wi-Fi simulation
-options, so the fuzzer could not exercise networking until I enabled them. Later, smoke tests
-died with `SYZFAIL: failed to recv rpc`. That looks like a crash, but it had no kernel stack
-trace. The executor inside the guest was dying, once from the namespace sandbox fighting
-systemd over cgroups, and once from a coverage-filter setting. A crash without a kernel stack
-trace is a lab problem, not a trophy.
+Even then, I ran into `SYZFAIL: failed to recv rpc` during smoke tests. Initially, it looked
+like a kernel crash, but there was no kernel stack trace. The problem was in the test
+environment: the executor was failing, partly because of conflicts between namespace sandboxing
+and systemd's cgroup management, and partly because of a coverage-filter configuration.
 
-I never got a real kernel bug out of my local fuzzing. I think that is the honest answer for
-anyone starting on a laptop: running syzkaller yourself teaches you the tooling, and public
-syzbot reports are where the bugs are.
+I never found a confirmed kernel bug through my local fuzzing. But the experience taught me to
+distinguish failures in the fuzzer, its executor, the guest configuration and the kernel
+itself.
 
-### Near misses
+My setup also shaped how I approached kernel development generally. With an Intel i5-8350U and
+16 GB of RAM, I kept builds and virtual machines lean, used trimmed kernel configurations and
+BusyBox initramfs images, and relied on virtme-ng and QEMU for testing. I also wrote a small
+script to free memory between builds.
+
+Running syzkaller locally is useful for understanding the tooling and learning how to reproduce
+failures. But for finding bugs as a beginner without specialised hardware or substantial compute
+resources, public [syzbot](https://syzkaller.appspot.com/) reports gave me a much more practical
+starting point.
+
+## Near misses
 
 - `WARNING in stack_depot_save_flags`: I proved the warning fires by design, reproduced it in
   QEMU, and changed `WARN_ONCE` to `pr_warn_once`. Before sending, I searched lore and found
