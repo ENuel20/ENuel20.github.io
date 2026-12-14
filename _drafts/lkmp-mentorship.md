@@ -562,7 +562,7 @@ an earlier one,
 [`1ec2230fc721`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=1ec2230fc721e),
 which added the original `chk_channels()`.
 
-I checked it myself, which is good practice, to confirm that the bot was correct, and it was. I
+I checked it myself, which is good practice, to confirm that Sashiko was correct, and it was. I
 had used a shallow clone of the mainline kernel, due to my WSL setup, to generate the patch. In
 a shallow clone the oldest commit has no parent, so `git show` makes the whole file look like
 it was added there, and `git log -G` points at it. Tianyi Gao, who wrote the commit I had
@@ -578,9 +578,9 @@ print `fail - set operation successful ?!?` and never set `ret`. I proved it wit
 that extracts the real function from the file and stubs `ip` and `ethtool` to always succeed,
 which simulates a kernel that wrongly accepts the invalid setting. Three fail lines, exit 0.
 
-### A bot finding I had to verify
+### A Sashiko finding I had to verify
 
-The review bot also pointed out that once failures propagate, one test could fail on a
+Sashiko also pointed out that once failures propagate, one test could fail on a
 correct kernel. The test asserts that `nproc + 1` TX channels is invalid, but the kernel
 enforces `num_possible_cpus()`. Under `taskset` or a cpuset, `nproc` is smaller than the real
 limit, so the "invalid" value is actually valid, the set succeeds, and the test now fails. I
@@ -643,7 +643,7 @@ and [`912e6e5`](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.
       </thead>
       <tbody>
         <tr><td>v1</td><td>one-line fix sent, wrong <code>Fixes:</code> tag</td></tr>
-        <tr><td>v2</td><td>tag corrected after the bot review</td></tr>
+        <tr><td>v2</td><td>tag corrected after Sashiko's review</td></tr>
         <tr><td>v3</td><td>three more swallowed failures, found by Tianyi</td></tr>
         <tr><td>v4</td><td><code>nproc</code> bound derived from the kernel max, commits reordered</td></tr>
         <tr><td>v5</td><td>retargeted to net-next, <code>Fixes:</code> tags dropped</td></tr>
