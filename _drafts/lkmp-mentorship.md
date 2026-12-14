@@ -404,8 +404,8 @@ layer. It sits between userspace, through the nl80211 netlink interface, and Wi-
 and it owns the regulatory rules about which channels a radio may use. Each radio is a
 `wiphy`, and each has its own mutex, `wiphy.mtx`.
 
-In plain terms: one task holds the big network lock and wants a radio's lock, while another
-holds the radio's lock and wants the big network lock. Neither can move.
+The ABBA lock inversion is such that one task holds the big network lock and wants a radio's
+lock, while another holds the radio's lock and wants the big network lock. Neither can move.
 
 <figure class="fig">
   <div class="fig-frame">
@@ -441,11 +441,13 @@ In the kernel it looked like this:
 Both wait forever. The task syzbot reported, stuck in `genl_rcv_msg`, was a victim queued
 behind them, not the cause. An earlier commit by Johannes Berg,
 [`f4e72e375807`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f4e72e3758072),
-had moved channel checks into per-wiphy workers to shorten how long RTNL is held. That helped, but it
-did not remove this inversion.
+had moved channel checks into per-wiphy workers to shorten how long RTNL is held. That helped,
+but it did not remove this inversion.
 
-My patch stops taking each radio's lock inside the RTNL loop. Radios with nothing pending are
-skipped, and the rest get a per-wiphy work item that runs later holding only the radio's lock:
+[My patch](https://lore.kernel.org/all/20261009223123.10536-1-emmaonana18@gmail.com/), which I
+submitted regardless, hoping it fixes the deadlock that `f4e72e375807` had recreated, stops
+taking each radio's lock inside the RTNL loop. Radios with nothing pending are skipped, and the
+rest get a per-wiphy work item that runs later holding only the radio's lock:
 
 ```c
 for_each_rdev(rdev) {
@@ -462,16 +464,17 @@ for_each_rdev(rdev) {
 }
 ```
 
-After the test run I audited what I had submitted and found three problems in my own patch. I
+After the `#syz test` run I audited what I had submitted and found three problems in my own
+patch. I
 had changed `is_wiphy_all_set_reg_flag()` in a way that altered behaviour for radios with no
 interfaces. I was calling `reg_check_channels()` unconditionally, which arms a 60 second
 timer even when no hint was applied. And I was not cancelling the queued work in
 `wiphy_regulatory_deregister()`. I fixed all three, and I also corrected the commit title in
 my `Fixes:` tag, which I had written wrong.
 
-Under `#syz test`, the original hang never appeared and lockdep stayed silent. About eleven
-minutes in, the run died on a different report, `INFO: task hung in addrconf_dad_work`. Both
-victim tasks were waiting for RTNL. There was no lockdep cycle, and the console showed a
+Running `#syz test` on the corrected patch, the original hang never appeared and lockdep
+stayed silent. About eleven minutes in, the run died on a different report, `INFO: task hung
+in addrconf_dad_work`. Both victim tasks were waiting for RTNL. There was no lockdep cycle, and the console showed a
 bridge packet storm: thousands of suppressed rate-limit callbacks every five seconds on a
 two-CPU VM. My reading is that the test VM was drowning, not that my patch had recreated the
 deadlock. But that is a reading, and the bug stayed open. Closing it properly means touching
