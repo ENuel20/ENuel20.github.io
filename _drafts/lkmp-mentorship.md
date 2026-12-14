@@ -304,56 +304,90 @@ without my change to make sure nothing else moved. That became
 
 The third parser patch, [`f721dc58`](https://git.kernel.org/pub/scm/linux/kernel/git/docs/linux.git/commit/?id=f721dc58de57e), is the one I would show another engineer.
 
-`struct_group_tagged(TAG, NAME, MEMBERS...)` declares the same bytes two ways: an anonymous
-view, so code can write `pp->order`, and a named view, so code can write `pp->fast.order` or
-take the size of a group. Roughly:
+It helps to understand how `kernel-doc` works. You might expect it to run the C preprocessor,
+expand kernel macros, and then extract documentation from the resulting source. It doesn't.
+Instead, it reads the source and uses a series of transformations to recognise
+kernel-specific constructs before parsing their declarations. This means the transformations
+must preserve enough of the original C structure for the parser to understand it.
+
+I ran into a regression involving `struct_group_tagged()`, a macro used to expose the same
+structure members through two views: an anonymous structure and a named group.
+
+For example:
 
 ```c
-union {
-	struct { MEMBERS } ATTRS;
-	struct TAG { MEMBERS } ATTRS NAME;
-} ATTRS
+struct page_pool_params {
+    struct_group_tagged(page_pool_params_fast, fast,
+        unsigned int order;
+        unsigned int flags;
+    );
+};
 ```
 
-kernel-doc never runs the C preprocessor. It rewrites macros with regexes and then parses the
-result. In `struct page_pool_params`, the documentation names both `@fast` and the members
-inside it, and the build reported:
+Conceptually, this gives you two ways to access the same fields:
+
+```c
+pp->order;       /* Anonymous view */
+pp->fast.order;  /* Named view */
+```
+
+The named group also gives you a structure type that can be used independently:
+
+```c
+sizeof(struct page_pool_params_fast);
+```
+
+The problem was that `kernel-doc` wasn't preserving this named group correctly. In
+`struct page_pool_params`, the documentation describes both `@fast` and the members inside it.
+But the parser had effectively discarded the group name, so it couldn't associate the
+documentation with the declaration. The build reported:
 
 ```text
-WARNING: ./include/net/page_pool/types.h:105 Excess struct member 'fast' description in 'page_pool_params'
+WARNING: ./include/net/page_pool/types.h:105
+Excess struct member 'fast' description in 'page_pool_params'
 ```
 
-This bug had been fixed once, in the old Perl implementation. When the tool was rewritten in
-Python and the group macros were simplified to an anonymous `struct { MEMBERS };`, the name
-was dropped, so `@fast` and `@slow` had nothing to attach to and the bug came back. Randy
-Dunlap had reported it, and the same warnings were in my own htmldocs logs.
+This was actually an old bug that had been fixed in the previous Perl implementation. When
+`kernel-doc` was rewritten in Python and the group macros were simplified to an anonymous
+`struct { MEMBERS };`, the group name was lost and the regression returned.
 
-The fix needed two hunks:
+I traced the problem to two places in the parser. The fix required two changes:
+
+First, in `xforms_lists.py`, I changed the transformation for `struct_group_tagged()` to
+preserve both the structure tag and the group name:
 
 ```python
-# xforms_lists.py: keep the tag and the member name
 (CMatch("struct_group_tagged"), r"struct \1 { \3+ } \2;")
+```
 
-# kdoc_parser.py: let @order match fast.order
+This meant the parser could retain the named group instead of reducing everything to an
+anonymous structure.
+
+But that exposed another issue. The parser now recorded members using their fully qualified
+names, such as `fast.order`. Existing kernel documentation, however, often refers to the member
+simply as `@order`. So I also changed parameter validation in `kdoc_parser.py` to accept a
+documented member name when it matches the end of a qualified name:
+
+```python
 if param_name in parameterlist or \
     any(actual.endswith('.' + param_name) for actual in parameterlist):
 ```
 
-The first hunk keeps the tag and name. That alone is not enough: members are now recorded as
-`fast.order`, so a plain `@order` tag looks like an excess description unless validation
-accepts the short form. I know both are needed because the first hunk alone gave me eleven
-warnings, with hints like "did you mean fast.order". With both, `kernel-doc -v` on
-`page_pool/types.h` printed zero warnings, eight other files with known warnings had
-identical counts before and after, and the parser test suite passed all 74 tests. I added a
-regression test modelled on `page_pool_params`. Randy was credited as reporter, Takano
-Mitsuhiro tested it, and Jon Corbet applied it.
+Both changes were necessary. I verified this by testing the first change independently: it left
+eleven warnings, including suggestions that `@order` should be `@fast.order`. With both changes
+applied, `kernel-doc -v` reported zero warnings for `page_pool/types.h`.
 
-A separate series that moves tracepoint and syscall macro handling onto the token-aware
-`CMatch` helper is still in review, after Mauro Carvalho Chehab asked for `CMatch` rules
-instead of more regex code.
+I added a regression test based on `page_pool_params`. Randy Dunlap had originally reported the
+issue, Takano Mitsuhiro tested the fix, and Jon Corbet applied it.
 
-What I took from this: build output is a bug feed that anyone can read. A warning is a
-question, and if you follow it down far enough you end up in real logic.
+A separate series to move tracepoint and syscall macro handling towards the token-aware `CMatch`
+helper is still under review, following Mauro Carvalho Chehab's feedback that these
+transformations should use `CMatch` rather than introduce more regular expressions.
+
+What I took from this was that documentation warnings are not necessarily documentation
+problems. Sometimes they expose mistakes in the tooling that understands the source code. You
+don't need to start by understanding the entire kernel: you can follow one warning, trace how
+the relevant code is parsed, and find a real bug.
 
 ## The one that did not close
 
