@@ -11,8 +11,8 @@ toc:
     anchor: "ten-patches-and-where-they-landed"
   - title: "Where I started"
     anchor: "where-i-started"
-  - title: "I arrived scared, so I read"
-    anchor: "i-arrived-scared-so-i-read"
+  - title: "I arrived intimidated, so I read"
+    anchor: "i-arrived-intimidated-so-i-read"
   - title: "A warning is a question"
     anchor: "a-warning-is-a-question"
   - title: "The one that did not close"
@@ -235,22 +235,35 @@ open-source contributions, let alone an accepted Linux kernel patch.
   only became legible because of the one before it.</figcaption>
 </figure>
 
-## I arrived scared, so I read
+## I arrived intimidated, so I read
 
-The kernel is enormous, and I arrived scared. My answer was to hedge. I read a book on the
-kernel module system, chapters of Robert Love's *Linux Kernel Development*, *Linux Device
-Drivers*, documentation and conference talks. I never finished any of them cover to cover.
-After a month and a half or two, I told my mentor, Shuah Khan, what I was doing. Her advice
-was to stop reading and start contributing. In hindsight, I had spent too much time on it.
+Stepping into the upstream Linux kernel repository was intimidating. Early in the mentorship, I
+leaned heavily on reading. I started with a book on Linux kernel modules, then worked through
+parts of Robert Love's
+[*Linux Kernel Development*](https://www.informit.com/store/linux-kernel-development-9780672329463)
+and [*Linux Device Drivers*](https://lwn.net/Kernel/LDD3/) by Greg Kroah-Hartman and others. I
+never finished any of them cover to cover. Shuah Khan eventually advised me to stop reading
+endlessly and start getting my hands dirty by fixing real issues.
 
-Around then I watched an older Kernel Recipes talk by Jonathan Corbet about the work of
-keeping the kernel documentation healthy. My interests were networking, NICs and PCIe
-drivers, not docs. But documentation warnings are a low-risk way to touch real code, so I ran
-`make htmldocs` on the latest tree and started reading what it complained about.
+Around the same time, I watched an
+[older Kernel Recipes talk by Jonathan Corbet](https://youtu.be/UHbq1SzmfUE) about the work
+involved in maintaining the kernel documentation subsystem and how he had reshaped it after
+becoming its maintainer. Although my main interests were networking and Direct Rendering
+Manager (DRM), the talk got me looking into `scripts/kernel-doc` and investigating
+documentation build warnings. That eventually led to my first patch.
 
-The reading was not wasted. Later, Rami Rosen's *Linux Kernel Networking* and my own TCP
-stack are what made core networking code readable. But I should have started sending patches
-earlier.
+There was also the less glamorous business of getting the contribution workflow working. I
+spent a surprising amount of time setting up my email client, NeoMutt, with the kernel's own
+[email client documentation](https://docs.kernel.org/process/email-clients.html) open beside
+me. Looking back, I wonder what made it so difficult; I eventually got around some of the
+configuration using [Luke Smith's scripts](https://youtu.be/argCIyERhyc).
+
+Sending patches was another learning curve. I started with [`b4`](https://b4.docs.kernel.org/),
+which was useful, then found
+[a VS Code extension](https://github.com/FlorentRevest/vscode-git-send-email) that let me send
+patches through a graphical interface. Eventually, I settled on `git send-email`, which I now
+find pretty convenient. Getting comfortable with the tools took time, but it became part of the
+routine.
 
 ## A warning is a question
 
@@ -666,12 +679,6 @@ smallest thing that is actually wrong, run the tests and `checkpatch.pl`, find m
 with `get_maintainer.pl`, send with `git send-email`, and answer review until the thread goes
 quiet.
 
-{% comment %}
-TODO (author): add two or three sentences here on getting Gmail, git send-email and lore
-working before the first patch, since this blocks a lot of beginners. Leave this comment in
-the draft until written; it will not render.
-{% endcomment %}
-
 This worked on a mid-range laptop under WSL2, with pain. If you can run native Linux, do. My
 working notes are in a public repo at
 [github.com/ENuel20/notes](https://github.com/ENuel20/notes). They are written for me, not for
@@ -704,9 +711,11 @@ LINKS THE AUTHOR WILL SUPPLY. Paste the URL beside each line and I will place it
   2. LKMP programme page for the 2026 cohort.
   3. LFD103 course page. NOTE: the rewritten "Where I started" no longer mentions LFD103.
   4. MIT 6.S081 course page (the xv6 repo is already linked to your own work).
-  5. Rami Rosen, Linux Kernel Networking.
-  6. syzkaller / syzbot documentation page.
-  7. Sashiko, the review bot named twice above.
-  8. Public lore thread for the cfg80211 patch, if it has been posted.
-  9. A contact link or email for the closing paragraph, if you want one.
+  5. Rami Rosen, Linux Kernel Networking. NOTE: no longer mentioned in the body, since the
+     rewritten reading section dropped it. Say if you want the sentence back.
+  6. A title for the kernel-modules book, if you want it named and linked.
+  7. syzkaller / syzbot documentation page.
+  8. Sashiko, the review bot named twice above.
+  9. Public lore thread for the cfg80211 patch, if it has been posted.
+ 10. A contact link or email for the closing paragraph, if you want one.
 {% endcomment %}
