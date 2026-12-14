@@ -19,8 +19,6 @@ toc:
     anchor: "the-one-that-did-not-close"
   - title: "Running syzkaller locally on WSL2"
     anchor: "running-syzkaller-locally-on-wsl2"
-  - title: "Near misses"
-    anchor: "near-misses"
   - title: "Eight versions of one line"
     anchor: "eight-versions-of-one-line"
   - title: "What the cases have in common"
@@ -527,8 +525,8 @@ I am considering writing a separate post on this.
 
 ## Running syzkaller locally on WSL2
 
-I also set up [syzkaller locally](https://www.youtube.com/watch?v=50XmhnJO5p8&t=2054s) using
-WSL2 and QEMU. Getting it running taught me almost as much about kernel testing infrastructure
+I set up [syzkaller locally](https://www.youtube.com/watch?v=50XmhnJO5p8&t=2054s) using WSL2
+and QEMU. Getting it running taught me almost as much about kernel testing infrastructure
 as it did about fuzzing.
 
 My first guests booted, but SSH kept timing out because systemd's predictable network interface
@@ -555,19 +553,6 @@ Running syzkaller locally is useful for understanding the tooling and learning h
 failures. But for finding bugs as a beginner without specialised hardware or substantial compute
 resources, public [syzbot](https://syzkaller.appspot.com/) reports gave me a much more practical
 starting point.
-
-## Near misses
-
-- `WARNING in stack_depot_save_flags`: I proved the warning fires by design, reproduced it in
-  QEMU, and changed `WARN_ONCE` to `pr_warn_once`. Before sending, I searched lore and found
-  the identical fix posted a week earlier.
-- `WARNING in nf_ct_bridge_post`: I had the root cause from the call trace (VLAN-tagged
-  packets reach the refragment path with a non-IP protocol). A competing patch appeared ten
-  hours before mine.
-- `WARNING in __rxe_cleanup`: I audited the whole shutdown path, ruled out three suspects,
-  and never had a reproducer.
-
-Searching lore before you write a patch is the cheapest habit in this post.
 
 ## Eight versions of one line
 
