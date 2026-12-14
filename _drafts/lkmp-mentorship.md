@@ -620,20 +620,32 @@ purpose and ran the fixed and unfixed scripts side by side:
 | Fixed | Deliberately wrong | 1 |
 | Unfixed | Deliberately wrong | 0 |
 
-The last row prints the identical fail line and still exits 0. That is the whole bug in one
-row.
+The last row prints the identical fail line and still exits 0.
 
 ### Review shaped the series
 
-Tianyi asked for the `nproc` fix to go first, so that no commit in the series can false-fail
-on a correct kernel. Every prefix of a series has to be correct, not just the tip. Hangbin
-Liu asked why it was two patches when both fixed the same test, and he was right, so I
-squashed them. Jakub Kicinski asked for everything to go to net-next with the `Fixes:` tags
-removed: these are selftest-only changes, and a `Fixes:` tag invites backports that no
-released kernel needs. Willem de Bruijn asked for a rebase after upstream changes to
-`veth.sh` landed, keeping the `Reviewed-by` and `Tested-by` tags. The two commits that landed
-are [`8c7c33b`](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=8c7c33b40c103)
-and [`912e6e5`](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=912e6e578d919).
+When I first sent the series, I put the patch that fixed the missing failure checks before the
+one that corrected the invalid `nproc` test value. Tianyi Gao pointed out that the order should
+be reversed. The reason was subtle but important: the first patch in a series should leave the
+test in a valid state on its own. With my original ordering, the test could still fail on a
+perfectly correct kernel until the second patch was applied. Every intermediate commit in a
+series should be correct, not just the final result.
+
+Hangbin Liu also questioned why I had split the changes into two patches when they addressed the
+same test. I agreed and squashed them. Jakub Kicinski asked me to target `net-next` and remove
+the `Fixes:` tags. Since these changes only affected selftests, there was no reason to backport
+them to older kernel releases. A `Fixes:` tag could have encouraged exactly that.
+
+Finally, Willem de Bruijn asked me to rebase the series after upstream changes to `veth.sh`
+landed, while preserving the existing `Reviewed-by` and `Tested-by` tags.
+
+The two commits eventually landed in net-next:
+[`8c7c33b`](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=8c7c33b40c103)
+and
+[`912e6e5`](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=912e6e578d919).
+
+This was a useful lesson in treating a patch series as a sequence of independently valid
+changes, rather than just a collection of fixes that work when applied together.
 
 <figure class="fig">
   <div class="fig-frame">
