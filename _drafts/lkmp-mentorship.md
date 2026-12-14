@@ -756,30 +756,37 @@ entire kernel before making your first contribution.
 
 ## Habits, notes, and thanks
 
-Some habits that worked for me. Read the code before the documentation when they disagree,
-because the code is what runs. Reproduce in a virtual machine, where nothing you break matters.
-Write the failing demonstration first. Learn the review loop: reproduce, fix the smallest thing
-that is actually wrong, run the tests and `checkpatch.pl`, find maintainers with
-`get_maintainer.pl`, send with `git send-email`, and answer review until the thread goes quiet.
+A few habits helped me along the way. Read the code when the documentation leaves you uncertain;
+the code is what actually runs. Reproduce problems in a virtual machine, where breaking things
+is cheap. Write a minimal failing test before attempting a fix. Then learn the review loop:
+reproduce the issue, fix the smallest thing that is actually wrong, run the relevant tests and
+`checkpatch.pl`, identify the maintainers with `get_maintainer.pl`, send the patch with
+`git send-email`, and keep responding to review until the discussion is resolved.
 
-This worked on a mid-range laptop under WSL2, with pain. If you can run native Linux, do. My
-working notes are in a public repo at
-[github.com/ENuel20/notes](https://github.com/ENuel20/notes). They are written for me, not for
-you, so expect them to be rough.
+I did all this during the mentorship on a mid-range Windows laptop running WSL2, with plenty of
+friction along the way. If you have the option of working on native Linux, take it. My working
+notes are available at [github.com/ENuel20/notes](https://github.com/ENuel20/notes). They are
+written for me, by agents, so expect them to be rough.
 
-The honest summary is that I know less than I thought I did, and the kernel is too large for any
-one person to know. What I can do is read carefully, reproduce, prove, and get through review.
+Ultimately, the most important skill I learned through this six-month journey was patience. You
+have to be patient with the review process, and also patient with growing your understanding of
+this complex and enormous beast which is the Linux kernel. Progress comes from staying with a
+problem long enough to understand it, accepting corrections, and gradually getting better.
 
-Thank you to Shuah Khan, who told me to stop reading and start, and who steered me toward
-kselftest when syzbot was not working. Thank you to Jonathan Corbet and Randy Dunlap, who made
-the docs work feel welcome. Thank you to Christian König and Alex Deucher on the amdgpu side,
-and to Arnaud Bonnet for explaining a review comment I could not read. Thank you to Tianyi Gao,
-Hangbin Liu, Jakub Kicinski and Willem de Bruijn for being patient through eight versions of a
-one-line fix, to Mauro Carvalho Chehab for the `CMatch` guidance, and to Takano Mitsuhiro for
-testing. And thank you to the maintainers and reviewers I have not named: you let a stranger
-with no commits show up, be wrong in public, and eventually be right.
+Thank you to Shuah Khan for her hands-off approach to mentorship and for steering me toward
+kselftest when syzbot was not working out. Thank you to Jonathan Corbet and Randy Dunlap, who
+made the documentation work feel welcome. Thank you to Christian König and Alex Deucher on the
+amdgpu side, and to Arnaud Bonnet for taking the time to explain a review comment I could not
+quite understand. Thank you to Tianyi Gao, Hangbin Liu, Jakub Kicinski, and Willem de Bruijn for
+their patience through eight versions of a one-line fix; to Mauro Carvalho Chehab for the
+`CMatch` guidance; and to Takano Mitsuhiro for testing my work.
 
-If any of this is your area and you would like to talk, my contact details are on this site.
+Finally, thank you to the maintainers and reviewers I have not named. You made room for a young
+Nigerian with no open-source commits to show up, make mistakes in public, learn from them, and
+eventually contribute something useful.
+
+If any of this overlaps with your area of work, or you would simply like to talk, my contact
+details are on this site.
 
 {% comment %}
 LINKS THE AUTHOR WILL SUPPLY. Paste the URL beside each line and I will place it in the text.
