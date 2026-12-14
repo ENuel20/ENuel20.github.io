@@ -483,11 +483,45 @@ review, and I do not know yet whether it is right.
 
 ### Kernel C is not userspace C
 
-No function in that cycle is wrong on its own. In userspace you mostly ask what a function
-does. In the kernel you also ask which context it runs in (process, softirq, a workqueue),
-whether it can sleep, which locks are held when it is called, and who owns an object and for
-how long. Lock order is a property of the whole system, and no single function shows it to
-you. That is what I mean when I say the barrier is not C. It is invariants.
+The Linux kernel is written in C, but reading its source can feel like learning a different
+language. The language itself is the same, but the kernel combines standard C with GNU C
+extensions, compiler attributes, macros, kernel-defined types and APIs, and
+architecture-specific facilities. It currently uses the GNU C11 dialect, so not everything you
+encounter is part of ISO C.
+
+Most of the syntax is still ordinary C. Consider this protocol registration in
+`net/ipv4/af_inet.c`:
+
+```c
+static const struct net_protocol icmp_protocol = {
+        .handler =      icmp_rcv,
+        .err_handler =  icmp_err,
+        .no_policy =    1,
+};
+```
+
+The structure and function pointers are standard C. What makes them meaningful is the
+networking API that registers the protocol and uses those callbacks. Around them, you
+encounter kernel-specific types and annotations such as `__le16`, `u8`, `__packed` and
+`__init`, as well as macros like `struct_group_tagged()`. During my kernel-doc work, I had to
+account for one of these macros because the parser reads source without running the C
+preprocessor.
+
+The APIs also introduce rules that C itself cannot express. An allocation's flags determine
+whether it can sleep; locks and workqueues impose restrictions on where and how functions can
+run. My cfg80211 investigation showed how a deadlock can emerge from the order two execution
+paths acquire locks, while `__rxe_cleanup` made me reason about who still held references to an
+object and how long it remained alive.
+
+When I encounter something unfamiliar, I trace it back to its definition and uses. `git grep`
+is a good starting point: inspect a macro's expansion, a type's representation, or a function's
+implementation and callers. When compiler behaviour matters, check the relevant compiler
+headers and build command (`make V=1`).
+
+The syntax is still C. What takes time to learn is the language's extensions, the kernel's
+abstractions, and the rules governing how everything works together.
+
+I am considering writing a separate post on this.
 
 ## Doing this on a laptop
 
