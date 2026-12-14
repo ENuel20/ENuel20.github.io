@@ -274,11 +274,13 @@ until it printed nothing.
 
 The second was more interesting. The docs build failed with `Cannot parse struct or union!`
 on `struct debugfs_cancellation` after it had been wrapped in the `context_lock_struct()`
-macro. That is not a documentation problem. It is a bug in `scripts/kernel-doc`, which reads
-source line by line through a state machine, gathers a declaration, rewrites kernel-specific
-macros with ordered transforms, and only then extracts structure. Reading the parser, I saw
-that struct transforms were applied to the member list but never to the whole declaration,
-while function and variable declarations did the opposite. I added a transform that expands
+macro. I suspected the problem wasn't in the documentation itself but in `scripts/kernel-doc`,
+the script responsible for extracting kernel documentation from source comments. It reads
+source files line by line, using a state-machine-like approach: it first gathers a declaration,
+applies an ordered sequence of transformations to rewrite kernel-specific macros, and then
+extracts the documentation structure. Reading the parser, I saw that struct transforms were
+applied to the member list but never to the whole declaration, while function and variable
+declarations did the opposite. I added a transform that expands
 `context_lock_struct()` into a plain struct, and applied struct transforms to the whole
 declaration before splitting. I checked it with the kdoc unit tests
 (`tools/unittests/run.py`), a clean run on the header, and a diff of the output with and
@@ -287,10 +289,10 @@ without my change to make sure nothing else moved. That became
 
 <figure class="flow">
   <p class="flow-row">
-    <span class="flow-box">source line</span>
+    <span class="flow-box">source</span>
     <span class="flow-box">state machine</span>
     <span class="flow-box">macro transforms</span>
-    <span class="flow-box">declaration parser</span>
+    <span class="flow-box">parser</span>
     <span class="flow-box">output</span>
   </p>
   <figcaption><span class="fig-num">Figure 4.</span> The kernel-doc pipeline. The parser
