@@ -23,6 +23,8 @@ toc:
     anchor: "eight-versions-of-one-line"
   - title: "If you are starting where I started"
     anchor: "if-you-are-starting-where-i-started"
+  - title: "Habits, notes, and thanks"
+    anchor: "habits-notes-and-thanks"
 ---
 
 ## The bug I was not looking for
@@ -713,41 +715,71 @@ merged it as [`d81650e6`](https://gitlab.freedesktop.org/drm/kernel/-/commit/d81
 
 ## If you are starting where I started
 
-Start with the kernel's own process documentation, in order: the
-[development process index](https://docs.kernel.org/process/index.html) links
-[howto](https://docs.kernel.org/process/howto.html),
-[development-process](https://docs.kernel.org/process/development-process.html),
-[submitting-patches](https://docs.kernel.org/process/submitting-patches.html),
-[submit-checklist](https://docs.kernel.org/process/submit-checklist.html),
-[coding-style](https://docs.kernel.org/process/coding-style.html) and
-[email-clients](https://docs.kernel.org/process/email-clients.html). Then pick a door:
+Start by understanding how the kernel community works before worrying about finding a patch.
+Read the kernel's [development process documentation](https://docs.kernel.org/process/index.html),
+particularly the guides on [getting started](https://docs.kernel.org/process/howto.html),
+[how development works](https://docs.kernel.org/process/development-process.html),
+[submitting patches](https://docs.kernel.org/process/submitting-patches.html), the
+[submission checklist](https://docs.kernel.org/process/submit-checklist.html),
+[coding style](https://docs.kernel.org/process/coding-style.html), and
+[email clients](https://docs.kernel.org/process/email-clients.html). The mailing-list workflow
+is part of kernel development, and ignoring it will come back to stall you.
 
-- [Writing kernel documentation](https://docs.kernel.org/doc-guide/index.html) is the
-  fastest route to a first patch, because warnings are plentiful and low-risk.
-- [Kernel selftests](https://docs.kernel.org/dev-tools/kselftest.html) are tests that are
-  allowed to be wrong, which means real bugs in them get fixed.
-- [Networking](https://docs.kernel.org/networking/index.html) and the
-  [Core API](https://docs.kernel.org/core-api/index.html), once you have a subsystem in mind.
+Once you understand the process, pick an area that interests you:
 
-Where the work is, roughly from easiest to hardest:
+- **Documentation:** Start with the
+  [kernel documentation guide](https://docs.kernel.org/doc-guide/index.html). Build warnings
+  and kernel-doc issues can be a manageable entry point into the source, and sometimes reveal
+  bugs in the tooling itself.
+- **Kernel selftests:** Bugs in the tests themselves — missed failures, false positives, or
+  misleading diagnostics — need fixing just like bugs in the kernel.
+- **Networking and core APIs:** Explore the
+  [networking documentation](https://docs.kernel.org/networking/index.html) and
+  [Core API](https://docs.kernel.org/core-api/index.html) if these are closer to your
+  interests.
 
-1. Documentation build warnings and kernel-doc parser bugs.
-2. kselftest fixes: wrong assertions, failures that never reach the exit status, diagnostics
-   that blame the wrong step.
-3. syzbot reports that have a reproducer, after you have searched lore.
-4. Subsystem work: NIC drivers and netdev, DRM, tracing and eBPF, memory.
+In my experience, the work tends to become more involved roughly in this order:
+
+1. Documentation build warnings and kernel-doc parser issues.
+2. Selftest fixes, such as incorrect assertions, failures not propagated to the exit status,
+   and misleading diagnostics.
+3. Reproducing and investigating [syzbot reports](https://syzkaller.appspot.com/), preferably
+   ones with a reproducer. Search the kernel mailing-list archives (lore) first to see whether
+   someone is already working on the issue.
+4. Subsystem development, such as NIC drivers and networking, DRM, tracing and eBPF, or memory
+   management.
+
+This is not a strict ranking. A documentation bug can require serious debugging, while a
+subsystem patch can be relatively small. The point is to find a concrete problem, understand
+the code around it, and work through the review process. You do not need to understand the
+entire kernel before making your first contribution.
+
+## Habits, notes, and thanks
 
 Some habits that worked for me. Read the code before the documentation when they disagree,
-because the code is what runs. Reproduce in a virtual machine, where nothing you break
-matters. Write the failing demonstration first. Learn the review loop: reproduce, fix the
-smallest thing that is actually wrong, run the tests and `checkpatch.pl`, find maintainers
-with `get_maintainer.pl`, send with `git send-email`, and answer review until the thread goes
-quiet.
+because the code is what runs. Reproduce in a virtual machine, where nothing you break matters.
+Write the failing demonstration first. Learn the review loop: reproduce, fix the smallest thing
+that is actually wrong, run the tests and `checkpatch.pl`, find maintainers with
+`get_maintainer.pl`, send with `git send-email`, and answer review until the thread goes quiet.
 
 This worked on a mid-range laptop under WSL2, with pain. If you can run native Linux, do. My
 working notes are in a public repo at
 [github.com/ENuel20/notes](https://github.com/ENuel20/notes). They are written for me, not for
 you, so expect them to be rough.
+
+The honest summary is that I know less than I thought I did, and the kernel is too large for any
+one person to know. What I can do is read carefully, reproduce, prove, and get through review.
+
+Thank you to Shuah Khan, who told me to stop reading and start, and who steered me toward
+kselftest when syzbot was not working. Thank you to Jonathan Corbet and Randy Dunlap, who made
+the docs work feel welcome. Thank you to Christian König and Alex Deucher on the amdgpu side,
+and to Arnaud Bonnet for explaining a review comment I could not read. Thank you to Tianyi Gao,
+Hangbin Liu, Jakub Kicinski and Willem de Bruijn for being patient through eight versions of a
+one-line fix, to Mauro Carvalho Chehab for the `CMatch` guidance, and to Takano Mitsuhiro for
+testing. And thank you to the maintainers and reviewers I have not named: you let a stranger
+with no commits show up, be wrong in public, and eventually be right.
+
+If any of this is your area and you would like to talk, my contact details are on this site.
 
 {% comment %}
 LINKS THE AUTHOR WILL SUPPLY. Paste the URL beside each line and I will place it in the text.
