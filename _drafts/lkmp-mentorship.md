@@ -556,13 +556,18 @@ I sent the one-line fix on November 15. Then the real education started.
 
 ### The wrong Fixes tag
 
-I tagged the patch with the commit I thought introduced the bug. A review bot said that was
-wrong: the missing `ret=1` came from a 2021 commit,
+I initially tagged the patch with the commit I thought introduced the bug. Sashiko, which is a
+review bot on the kernel mailing list, pointed out that the commit with the missing `ret=1` was
+an earlier one,
 [`1ec2230fc721`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=1ec2230fc721e),
-which added the original `chk_channels()`. I checked it myself rather than trusting the bot, and the bot was right. My
-mistake was a shallow clone. In a shallow clone the oldest commit has no parents, so
-`git show` makes the whole file look like it was added there, and `git log -G` points at it.
-Tianyi Gao, who wrote the commit I had blamed, confirmed the bug had been there since v5.15.
+which added the original `chk_channels()`.
+
+I checked it myself, which is good practice, to confirm that the bot was correct, and it was. I
+had used a shallow clone of the mainline kernel, due to my WSL setup, to generate the patch. In
+a shallow clone the oldest commit has no parent, so `git show` makes the whole file look like
+it was added there, and `git log -G` points at it. Tianyi Gao, who wrote the commit I had
+blamed, confirmed the bug had been there since v5.15.
+
 The rule I took away is that in a shallow clone, the boundary commit tells you nothing about
 who introduced a line.
 
@@ -737,7 +742,7 @@ LINKS THE AUTHOR WILL SUPPLY. Paste the URL beside each line and I will place it
      rewritten reading section dropped it. Say if you want the sentence back.
   6. A title for the kernel-modules book, if you want it named and linked.
   7. syzkaller / syzbot documentation page.
-  8. Sashiko, the review bot named twice above.
+  8. Sashiko, the review bot named above.
   9. Public lore thread for the cfg80211 patch, if it has been posted.
  10. A contact link or email for the closing paragraph, if you want one.
 {% endcomment %}
