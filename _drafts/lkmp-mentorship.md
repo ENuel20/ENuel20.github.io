@@ -21,6 +21,8 @@ toc:
     anchor: "running-syzkaller-locally-on-wsl2"
   - title: "Eight versions of one line"
     anchor: "eight-versions-of-one-line"
+  - title: "The review comment I did not understand"
+    anchor: "the-review-comment-i-did-not-understand"
   - title: "If you are starting where I started"
     anchor: "if-you-are-starting-where-i-started"
   - title: "Habits, notes, and thanks"
@@ -30,7 +32,7 @@ toc:
 ## The bug I was not looking for
 
 I was inside a QEMU guest, running a lab I had built to chase a different bug. I had no RDMA
-hardware, although the bug could do without. I used RXE, the software implementation of RDMA
+hardware, though the bug did not need any. I used RXE, the software implementation of RDMA
 (remote direct memory access), on top of a veth pair (virtual Ethernet) in two network
 namespaces that pretended to be two machines. The target was a syzbot warning in
 `__rxe_cleanup`. RXE frees a queue pair (the object two RDMA endpoints send through) only
@@ -254,7 +256,7 @@ There was also the less glamorous business of getting the contribution workflow 
 spent a surprising amount of time setting up my email client, NeoMutt, with the kernel's own
 [email client documentation](https://docs.kernel.org/process/email-clients.html) open beside
 me. Looking back, I wonder what made it so difficult; I eventually got around some of the
-configuration using [Luke Smith's scripts](https://youtu.be/argCIyERhyc).
+configuration using [Luke Smith's mutt-wizard scripts](https://github.com/LukeSmithxyz/mutt-wizard).
 
 Sending patches was another learning curve. I started with [`b4`](https://b4.docs.kernel.org/),
 which was useful, then found
@@ -300,7 +302,7 @@ without my change to make sure nothing else moved. That became
 
 ### The regression that taught me the most
 
-The third parser patch, [`f721dc58`](https://git.kernel.org/pub/scm/linux/kernel/git/docs/linux.git/commit/?id=f721dc58de57e), is the one I would show another engineer.
+The patch for that regression, [`f721dc58`](https://git.kernel.org/pub/scm/linux/kernel/git/docs/linux.git/commit/?id=f721dc58de57e), is the one I would show another engineer.
 
 It helps to understand how `kernel-doc` works. You might expect it to run the C preprocessor,
 expand kernel macros, and then extract documentation from the resulting source. It doesn't.
@@ -317,7 +319,7 @@ For example:
 struct page_pool_params {
     struct_group_tagged(page_pool_params_fast, fast,
         unsigned int order;
-        unsigned int flags;
+        unsigned int pool_size;
     );
 };
 ```
@@ -376,10 +378,10 @@ eleven warnings, including suggestions that `@order` should be `@fast.order`. Wi
 applied, `kernel-doc -v` reported zero warnings for `page_pool/types.h`.
 
 I added a regression test based on `page_pool_params`. Randy Dunlap had originally reported the
-issue, Takano Mitsuhiro tested the fix, and Jon Corbet applied it.
+issue, Takano Mitsuhiro tested the fix, and Jonathan Corbet applied it.
 
 A [separate series](https://lore.kernel.org/all/20261023130444.26270-1-emmaonana18@gmail.com/)
-to move tracepoint and syscall macro handling towards the token-aware `CMatch` helper is still
+to move tracepoint and syscall macro handling toward the token-aware `CMatch` helper is still
 under review, following Mauro Carvalho Chehab's feedback that these transformations should use
 `CMatch` rather than introduce more regular expressions.
 
@@ -390,7 +392,7 @@ the relevant code is parsed, and find a real bug.
 
 ## The one that did not close
 
-Syzbot is the kernel's automated bug reporter. It runs the syzkaller fuzzer on a fleet of
+The kernel's automated bug reporter is syzbot. It runs the syzkaller fuzzer on a fleet of
 VMs, and when something crashes it files a [report](https://syzkaller.appspot.com/bug?extid=2ad5f42cd6ca88f0107c)
 with stack traces and often a reproducer. Anyone can pick one up. I spent a long stretch on
 them, mostly in networking and wireless, because I wanted to understand concurrency.
@@ -463,21 +465,20 @@ for_each_rdev(rdev) {
 ```
 
 After the `#syz test` run I audited what I had submitted and found three problems in my own
-patch. I
-had changed `is_wiphy_all_set_reg_flag()` in a way that altered behaviour for radios with no
-interfaces. I was calling `reg_check_channels()` unconditionally, which arms a 60 second
-timer even when no hint was applied. And I was not cancelling the queued work in
-`wiphy_regulatory_deregister()`. I fixed all three, and I also corrected the commit title in
-my `Fixes:` tag, which I had written wrong.
+patch. I had changed `is_wiphy_all_set_reg_flag()` in a way that altered behaviour for radios
+with no interfaces. I was calling `reg_check_channels()` unconditionally, which arms a
+60-second timer even when no hint was applied. And I was not cancelling the queued work in
+`wiphy_regulatory_deregister()`. I fixed all three, and I also corrected the commit named in my
+`Fixes:` tag, which was wrong.
 
 Running `#syz test` on the corrected patch, the original hang never appeared and lockdep
 stayed silent. About eleven minutes in, the run died on a different report, `INFO: task hung
-in addrconf_dad_work`. Both victim tasks were waiting for RTNL. There was no lockdep cycle, and the console showed a
-bridge packet storm: thousands of suppressed rate-limit callbacks every five seconds on a
-two-CPU VM. My reading is that the test VM was drowning, not that my patch had recreated the
-deadlock. But that is a reading, and the bug stayed open. Closing it properly means touching
-core Wi-Fi locking that many drivers rely on, so I stepped back. The patch is still in
-review, and I do not know yet whether it is right.
+in addrconf_dad_work`. Both victim tasks were waiting for RTNL. There was no lockdep cycle, and
+the console showed a bridge packet storm: thousands of suppressed rate-limit callbacks every
+five seconds on a two-CPU VM. My reading is that the test VM was drowning, not that my patch
+had recreated the deadlock. But that is a reading, and the bug stayed open. Closing it properly
+means touching core Wi-Fi locking that many drivers rely on, so I stepped back. The patch is
+still in review, and I do not know yet whether it is right.
 
 ### Kernel C is not userspace C
 
