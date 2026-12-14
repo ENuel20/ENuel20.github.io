@@ -380,9 +380,10 @@ applied, `kernel-doc -v` reported zero warnings for `page_pool/types.h`.
 I added a regression test based on `page_pool_params`. Randy Dunlap had originally reported the
 issue, Takano Mitsuhiro tested the fix, and Jon Corbet applied it.
 
-A separate series to move tracepoint and syscall macro handling towards the token-aware `CMatch`
-helper is still under review, following Mauro Carvalho Chehab's feedback that these
-transformations should use `CMatch` rather than introduce more regular expressions.
+A [separate series](https://lore.kernel.org/all/20261023130444.26270-1-emmaonana18@gmail.com/)
+to move tracepoint and syscall macro handling towards the token-aware `CMatch` helper is still
+under review, following Mauro Carvalho Chehab's feedback that these transformations should use
+`CMatch` rather than introduce more regular expressions.
 
 What I took from this was that documentation warnings are not necessarily documentation
 problems. Sometimes they expose mistakes in the tooling that understands the source code. You
