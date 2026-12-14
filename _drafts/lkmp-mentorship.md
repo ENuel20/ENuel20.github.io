@@ -687,27 +687,29 @@ I am saying this to say: debugging the test environment is part of the job.
 
 ## The review comment I did not understand
 
-One of my amdgpu patches removed unused typedefs in `cgs_common.h`. Christian König, from
-AMD, replied that the typedefs should simply go. My worry was that the kernel-doc comments on
-them were the only prose describing the MMIO versus indirect register split and the return
-values. Instead of guessing for v2, I asked where that prose should live.
+One of my amdgpu patches removed some unused typedefs from `cgs_common.h`. Christian König
+reviewed it and said that I should nuke all the typedefs from the file. I agreed, but I wasn't
+sure what to do with the kernel-doc comments attached to them. They contained descriptions of
+the MMIO and indirect-register operations, including their arguments and return values.
 
-The clearest answer did not come from a maintainer. Arnaud Bonnet, a fellow mentee who had
-spoken up in our mentorship meeting because the answer was not clear, emailed me an
-explanation of what Christian most likely wanted and laid out the options: drop the comments
-(he suspected they were leftovers from when CGS was introduced), move them onto the macros,
-or document the members on `struct cgs_ops`. Shuah confirmed it matched what she had said in
-office hours.
+I brought the question to Shuah Khan during office hours. She offered some suggestions, but I
+still wasn't completely clear on the best approach. Arnaud Bonnet, another mentee who had also
+raised the question during our mentorship meeting, offered to help me work through it after the
+session.
 
-I tried the macro option against `scripts/kernel-doc` first. It traded the old warnings for
-new parameter mismatches, because the macros take `(dev, offset)` while the comments describe
-`@cgs_device`. So I documented the members on `struct cgs_ops` and also the members of
-`struct cgs_firmware_info`. Christian reviewed it, Arnaud tested it, and Alex Deucher merged
-it as [`d81650e6`](https://gitlab.freedesktop.org/drm/kernel/-/commit/d81650e6ca407).
+He followed up by email with a detailed explanation. He suggested that the comments might be
+leftovers from when CGS was introduced and could simply be deleted. If I wanted to preserve
+them, he thought the macros were the natural place. Another option was to document the members
+of `struct cgs_ops` directly. He even sent code sketches showing what that would look like.
 
-What I took from this: when a review comment is ambiguous, ask someone who was in the room
-before you send v2 with a guess. And check a suggestion against the tool before you accept or
-reject it, even when it comes from someone more experienced than you.
+I tested the macro approach against `scripts/kernel-doc`. It introduced a different problem:
+the macros take arguments named `dev` and `offset`, while the existing comments referred to
+`cgs_device`. The result was new parameter warnings instead of a clean fix.
+
+I eventually chose to document the members of `struct cgs_ops`, preserving the descriptions of
+the operations alongside the structure that exposed them. I also documented the members of
+`struct cgs_firmware_info`. Christian reviewed the revision, Arnaud tested it, and Alex Deucher
+merged it as [`d81650e6`](https://gitlab.freedesktop.org/drm/kernel/-/commit/d81650e6ca407).
 
 ## If you are starting where I started
 
