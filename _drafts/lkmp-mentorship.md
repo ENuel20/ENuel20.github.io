@@ -672,15 +672,18 @@ changes, rather than just a collection of fixes that work when applied together.
 ### My own mistakes
 
 I lost a net subject prefix on one patch in v4 and the `1/2` numbering on another in v6. Both
-times I had regenerated a single patch instead of the whole series. After the second time I
+times I had regenerated a single patch instead of the whole series. After the second time, I
 wrote a small script that checks subject prefixes and numbering across every file, runs
 checkpatch, and confirms each patch applies. I run it before every send.
 
-One more thing from the lab. For hours my test guest's `grep` seemed to try to resolve
-hostnames over the network. I had copied the host's `ping` onto a BusyBox symlink with
-`cp -a`, which followed the symlink and overwrote BusyBox itself, so every applet name was
-running `ping`. Both binaries were 89,800 bytes, and the matching size was the clue I
-dismissed the first time. Debugging a test environment is part of the job.
+Another mistake came from my RXE-over-veth RDMA lab. For hours, `grep` in my test guest seemed
+to be trying to resolve hostnames over the network. The actual problem was that I had used
+`cp -a` to copy the host's `ping` binary into the guest. The destination was a BusyBox symlink,
+and the copy overwrote the BusyBox binary itself. Since BusyBox uses one binary to provide
+multiple commands through symlinks, even `grep` was now running `ping`. I eventually noticed
+that both binaries were exactly 89,800 bytes.
+
+I am saying this to say: debugging the test environment is part of the job.
 
 ## The review comment I did not understand
 
