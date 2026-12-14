@@ -23,8 +23,6 @@ toc:
     anchor: "eight-versions-of-one-line"
   - title: "If you are starting where I started"
     anchor: "if-you-are-starting-where-i-started"
-  - title: "Thank you, and what is next"
-    anchor: "thank-you-and-what-is-next"
 ---
 
 ## The bug I was not looking for
@@ -728,27 +726,6 @@ This worked on a mid-range laptop under WSL2, with pain. If you can run native L
 working notes are in a public repo at
 [github.com/ENuel20/notes](https://github.com/ENuel20/notes). They are written for me, not for
 you, so expect them to be rough.
-
-## Thank you, and what is next
-
-Thank you to Shuah Khan, who told me to stop reading and start, and who steered me toward
-kselftest when syzbot was not working. Thank you to Jonathan Corbet and Randy Dunlap, who
-made the docs work feel welcome. Thank you to Christian König and Alex Deucher on the amdgpu
-side, and to Arnaud Bonnet for explaining a review comment I could not read. Thank you to
-Tianyi Gao, Hangbin Liu, Jakub Kicinski and Willem de Bruijn for being patient through eight
-versions of a one-line fix, to Mauro Carvalho Chehab for the `CMatch` guidance, and to Takano
-Mitsuhiro for testing. And thank you to the maintainers and reviewers I have not named: you
-let a stranger with no commits show up, be wrong in public, and eventually be right.
-
-The honest summary is that I know less than I thought I did, and the kernel is too large for
-any one person to know. What I can do is read carefully, reproduce, prove, and get through
-review.
-
-Next I want to work on networking in high-performance and data-center settings, especially
-RDMA, InfiniBand and Wi-Fi, where I want to deepen what I started here. I am looking for an
-internship or junior role in kernel or systems engineering. I also keep up with AI research
-on the side, because I care about how those systems run at scale, but that is another post.
-If any of this is your area and you would like to talk, my contact details are on this site.
 
 {% comment %}
 LINKS THE AUTHOR WILL SUPPLY. Paste the URL beside each line and I will place it in the text.
