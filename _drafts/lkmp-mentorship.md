@@ -21,8 +21,6 @@ toc:
     anchor: "running-syzkaller-locally-on-wsl2"
   - title: "Eight versions of one line"
     anchor: "eight-versions-of-one-line"
-  - title: "What the cases have in common"
-    anchor: "what-the-cases-have-in-common"
   - title: "If you are starting where I started"
     anchor: "if-you-are-starting-where-i-started"
   - title: "Thank you, and what is next"
@@ -692,22 +690,6 @@ it as [`d81650e6`](https://gitlab.freedesktop.org/drm/kernel/-/commit/d81650e6ca
 What I took from this: when a review comment is ambiguous, ask someone who was in the room
 before you send v2 with a guess. And check a suggestion against the tool before you accept or
 reject it, even when it comes from someone more experienced than you.
-
-## What the cases have in common
-
-- **Exit status is the contract.** Output text is advisory. A check that prints `fail` and
-  exits 0 is worse than no check.
-- **Prove it with something that can fail.** Failing-first demonstrations, mock harnesses
-  that use the real bytes, and deliberately corrupted inputs are all cheap.
-- **Copy the file's convention before inventing one.** My `&& { ...; } ||` chains ran past 80
-  columns and ignored the file's own if/else style. Tianyi sent me back to match it.
-- **Check lore, and check who introduced the bug.** Three of the bugs I was working on had
-  already been claimed, by a week, ten hours, and fourteen days, and one `Fixes:` tag I
-  wrote was wrong because of a shallow clone.
-- **Treat a bot's claim as a lead.** Verify each link in the source. One bot finding was
-  wrong in its tag and right in its substance.
-- **Know when to stop.** The Wi-Fi bug needed changes to code that many drivers depend on,
-  and a half-verified change there is worse than silence.
 
 ## If you are starting where I started
 
