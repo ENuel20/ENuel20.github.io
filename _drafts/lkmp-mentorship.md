@@ -274,13 +274,13 @@ until it printed nothing.
 
 The second was more interesting. The docs build failed with `Cannot parse struct or union!`
 on `struct debugfs_cancellation` after it had been wrapped in the `context_lock_struct()`
-macro. I suspected the problem wasn't in the documentation itself but in `scripts/kernel-doc`,
-the script responsible for extracting kernel documentation from source comments. It reads
-source files line by line, using a state-machine-like approach: it first gathers a declaration,
-applies an ordered sequence of transformations to rewrite kernel-specific macros, and then
-extracts the documentation structure. Reading the parser, I saw that struct transforms were
-applied to the member list but never to the whole declaration, while function and variable
-declarations did the opposite. I added a transform that expands
+macro. Reading the warning, I suspected the problem wasn't in the documentation itself but in
+`scripts/kernel-doc`, the script responsible for extracting kernel documentation from source
+comments. It reads source files line by line, using a state-machine-like approach: it first
+gathers a declaration, applies an ordered sequence of transformations to rewrite
+kernel-specific macros, and then extracts the documentation structure. Reading the parser, I
+saw that struct transforms were applied to the member list but never to the whole declaration,
+while function and variable declarations did the opposite. I added a transform that expands
 `context_lock_struct()` into a plain struct, and applied struct transforms to the whole
 declaration before splitting. I checked it with the kdoc unit tests
 (`tools/unittests/run.py`), a clean run on the header, and a diff of the output with and
