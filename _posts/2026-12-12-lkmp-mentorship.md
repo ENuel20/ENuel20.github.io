@@ -502,9 +502,7 @@ static const struct net_protocol icmp_protocol = {
 The structure and function pointers are standard C. What makes them meaningful is the
 networking API that registers the protocol and uses those callbacks. Around them, you
 encounter kernel-specific types and annotations such as `__le16`, `u8`, `__packed` and
-`__init`, as well as macros like `struct_group_tagged()`. During my kernel-doc work, I had to
-account for one of these macros because the parser reads source without running the C
-preprocessor.
+`__init`, as well as macros like `struct_group_tagged()`.
 
 The APIs also introduce rules that C itself cannot express. An allocation's flags determine
 whether it can sleep; locks and workqueues impose restrictions on where and how functions can
@@ -765,9 +763,7 @@ reproduce the issue, fix the smallest thing that is actually wrong, run the rele
 `git send-email`, and keep responding to review until the discussion is resolved.
 
 I did all this during the mentorship on a mid-range Windows laptop running WSL2, with plenty of
-friction along the way. If you have the option of working on native Linux, take it. My working
-notes are available at [github.com/ENuel20/notes](https://github.com/ENuel20/notes). They are
-written for me, by agents, so expect them to be rough.
+friction along the way. If you have the option of working on native Linux, take it.
 
 Ultimately, the most important skill I learned through this six-month journey was patience. You
 have to be patient with the review process, and also patient with growing your understanding of
