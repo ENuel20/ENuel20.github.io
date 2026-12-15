@@ -25,8 +25,8 @@ toc:
     anchor: "the-review-comment-i-did-not-understand"
   - title: "If you are starting where I started"
     anchor: "if-you-are-starting-where-i-started"
-  - title: "Habits, notes, and thanks"
-    anchor: "habits-notes-and-thanks"
+  - title: "Habits and thanks"
+    anchor: "habits-and-thanks"
 ---
 
 ## The bug I was not looking for
@@ -753,7 +753,7 @@ subsystem patch can be relatively small. The point is to find a concrete problem
 the code around it, and work through the review process. You do not need to understand the
 entire kernel before making your first contribution.
 
-## Habits, notes, and thanks
+## Habits and thanks
 
 A few habits helped me along the way. Read the code when the documentation leaves you uncertain;
 the code is what actually runs. Reproduce problems in a virtual machine, where breaking things
