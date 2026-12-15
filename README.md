@@ -45,22 +45,54 @@ Production build without the server:
 bundle exec jekyll build      # output in _site/
 ```
 
-## Adding an article
+## Writing and editing articles
 
-Create a file in `_posts/` named `YYYY-MM-DD-title.md`. The filename date is the publication date.
+Every article on `/writing/` is one Markdown file in `_posts/`. The archive, the homepage preview and
+the RSS feed (`/feed.xml`) are all generated from that directory on every build, so nothing else has
+to be touched: adding a file publishes an article, deleting one removes it, and no list is ever
+edited by hand.
+
+### Edit an existing article
+
+**In the browser** — fine for prose:
+
+1. Open the file on GitHub, for example `_posts/2026-12-12-lkmp-mentorship.md`.
+2. Click the pencil icon and edit the Markdown *below* the closing `---` of the front matter.
+3. **Commit changes**, straight to `main`.
+4. The Actions run rebuilds and deploys in about a minute.
+
+**Locally** — do this when the edit touches links, tables or the table of contents, so the result can
+be seen before it goes live:
+
+```sh
+bundle exec jekyll serve       # http://127.0.0.1:4000/writing/
+git add -A
+git commit -m "Fix a line in the mentorship post"
+git push origin main
+```
+
+**The URL comes from the filename and `date:`, not from `title:`.** `_posts/2026-12-12-lkmp-mentorship.md`
+publishes at `/writing/2026/12/12/lkmp-mentorship/`. Editing the body or the title leaves the URL
+alone, so links already shared keep working; renaming the file or changing `date:` moves the page and
+breaks them.
+
+### Add an article
+
+Create `_posts/YYYY-MM-DD-title.md`. The filename date is the publication date, and the slug becomes
+the URL:
 
 ```yaml
 ---
+layout: post
 title: "The title as it will appear"
 date: 2026-12-12 10:00:00 +0100
 topic: "Kernel"            # optional label, shown in the archive
-layout: post
 description: "One line for search engines and social previews."
 ---
 ```
 
-Then write Markdown below the front matter. The archive at `/writing/`, the homepage preview and the
-RSS feed (`/feed.xml`) all update automatically — no HTML needs editing.
+Write Markdown below the front matter. The article appears on `/writing/`, on the homepage and in the
+feed on the next build. A post dated in the future stays hidden until that date.
 
 The archive and homepage show a deliberate empty state while `_posts/` is empty, so the site never
 invents content.
@@ -78,7 +110,17 @@ toc:
 ```
 
 Kramdown generates `id` attributes for headings automatically from `## Heading`, so the anchors must
-match the slugified heading text.
+match the slugified heading text — lowercase, punctuation dropped, spaces to dashes:
+`## Habits, notes, and thanks` → `habits-notes-and-thanks`. Renaming a heading means updating its
+`toc:` entry too, or the contents links to nothing.
+
+### Two things that will bite
+
+- **`{% raw %}` and `{{` in prose.** Jekyll treats them as Liquid and fails the build. Wrap such a
+  snippet in `{% raw %}…{% endraw %}`.
+- **Raw HTML blocks** such as the `<figure>` elements in the mentorship post must start at column 0,
+  be indented inside, and have a blank line above and below. Otherwise kramdown treats them as
+  paragraph text and escapes the tags into visible code.
 
 ## Replacing the portrait
 
