@@ -16,9 +16,9 @@ description: "Onana — engineer working on systems, probabilistic models and on
    <div class="prose">
     <p>I'm Onana, an engineer very interested in the alpha within the intersection of systems, probabilistic models and onchain markets.</p>
 
-    <p>My work has focused on the Linux kernel, where I've had <strong>10 patches accepted upstream</strong>, spanning netdev, DRM and kernel documentation subsystems. I'm interested in how complex software systems behave beneath their abstractions and translating that understanding to build decentralized trading infrastructure.</p>
+    <p>My work has focused on the Linux kernel, where I've had 10 patches accepted upstream, spanning netdev, DRM and kernel documentation subsystems. I'm interested in how complex software systems behave beneath their abstractions and translating that understanding to build decentralized trading infrastructure.</p>
 
-    <p>I'm keeping tabs on the singularity by screeching to understand the mathematics (probability) behind AI so as to apply my systems understanding to improve AI infrastructure.</p>
+    <p>I'm keeping tabs on the singularity while screeching to understand the mathematics (probability) behind AI so as to apply my systems understanding to improve AI infrastructure.</p>
 
     <p>Some of the probabilistic models I have built can be found in my <a href="https://pai.stanford.edu/pai1/portfolio/yLDbx0ohiXa8G2Bx7IA7UQExyBt1">Probability for AI portfolio</a>.</p>
 
