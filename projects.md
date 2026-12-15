@@ -3,7 +3,7 @@ layout: default
 nav: projects
 title: "Projects"
 permalink: /projects/
-description: "Selected technical projects by Omokefe Onanoghene."
+description: "Selected technical projects by Omokefe Onanaroghene."
 ---
 <section class="page-head">
   <div class="wrap">

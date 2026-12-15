@@ -3,7 +3,7 @@ layout: default
 nav: about
 title: "About"
 permalink: /about/
-description: "Omokefe Onanoghene — computer engineering graduate, Linux kernel contributor."
+description: "Omokefe Onanaroghene — computer engineering graduate, Linux kernel contributor."
 ---
 <section class="page-head">
   <div class="wrap">
@@ -15,7 +15,7 @@ description: "Omokefe Onanoghene — computer engineering graduate, Linux kernel
 <section class="band">
   <div class="wrap">
    <div class="prose">
-    <p>I am Omokefe Onanoghene, a computer engineering graduate (December 2025). I work in C at the level where software meets hardware, and most of that work has been in the Linux kernel.</p>
+    <p>I am Omokefe Onanaroghene, a computer engineering graduate (December 2025). I work in C at the level where software meets hardware, and most of that work has been in the Linux kernel.</p>
 
     <h2>Kernel work</h2>
     <p>Ten of my patches have been accepted upstream, and two are under review. Most are kselftest fixes that went through net-next; two are amdgpu display fixes in drm-next, and one is in the kernel-doc parser. Getting a patch in means writing it, testing it, and defending it on a public mailing list, so the work has involved as much review and revision as code.</p>
@@ -35,7 +35,7 @@ description: "Omokefe Onanoghene — computer engineering graduate, Linux kernel
     <h2>Elsewhere</h2>
     <ul>
       <li>GitHub — <a href="{{ site.author.github }}">github.com/ENuel20</a></li>
-      <li>LinkedIn — <a href="{{ site.author.linkedin }}">Omokefe Onanoghene</a></li>
+      <li>LinkedIn — <a href="{{ site.author.linkedin }}">Omokefe Onanaroghene</a></li>
       <li>Email — <a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a></li>
     </ul>
    </div>

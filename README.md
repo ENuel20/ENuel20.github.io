@@ -1,6 +1,6 @@
 # enuel20.github.io
 
-Personal site for Omokefe Onanoghene — Jekyll, deployed by GitHub Actions to GitHub Pages at
+Personal site for Omokefe Onanaroghene — Jekyll, deployed by GitHub Actions to GitHub Pages at
 <https://enuel20.github.io/>.
 
 No frameworks, no JavaScript, no external fonts, no analytics. The layout is plain document flow with
