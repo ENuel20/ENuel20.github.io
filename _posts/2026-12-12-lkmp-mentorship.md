@@ -4,6 +4,8 @@ title: "From zero open-source commits to ten upstream kernel patches"
 date: 2026-12-12 09:00:00 +0100
 topic: "Kernel"
 description: "What the Linux Kernel Mentorship Program taught me about the kernel, the community, and getting started from Nigeria."
+lead_image: "/assets/images/tux.webp"
+lead_image_alt: "Tux, the Linux penguin"
 toc:
   - title: "The bug I was not looking for"
     anchor: "the-bug-i-was-not-looking-for"

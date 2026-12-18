@@ -204,6 +204,15 @@ a:focus { outline: 2px solid #000000; outline-offset: 2px; }
 
 .back { margin: 3.5rem 0 0; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
 
+/* lead illustration at the top of an article */
+.lead-fig { margin: 0 0 2.75rem; }
+.lead-fig img {
+  display: block;
+  width: 100%;
+  max-width: 15rem;
+  height: auto;
+}
+
 /* ------------------------------------------------------------- contents --- */
 .toc {
   max-width: 46ch;
