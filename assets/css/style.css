@@ -164,6 +164,19 @@ a:focus { outline: 2px solid #000000; outline-offset: 2px; }
   vertical-align: top;
 }
 
+.tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.4rem;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  vertical-align: 0.1em;
+}
+
 .note { margin-top: 1.75rem; font-size: 0.75rem; letter-spacing: 0.04em; color: #343434; }
 
 /* ------------------------------------------------------------- portrait --- */
