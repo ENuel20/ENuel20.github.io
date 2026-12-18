@@ -58,7 +58,7 @@ description: "Omokefe Onanaroghene — computer engineer working on the Linux ke
       <li>
         <span class="code">{{ post.date | date: "%Y-%m-%d" }}</span>
         <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-        {%- if post.topic %} <span class="tag">{{ post.topic }}</span>{% endif %}
+        {%- if post.topic %} <span class="tag">- {{ post.topic }}</span>{% endif %}
       </li>
       {%- endfor %}
     </ul>

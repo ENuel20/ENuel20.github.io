@@ -165,17 +165,12 @@ a:focus { outline: 2px solid #000000; outline-offset: 2px; }
 }
 
 .tag {
-  display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.1rem 0.4rem;
-  border: 1px solid #000000;
-  background: #ffffff;
-  color: #000000;
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
-  line-height: 1.6;
-  text-transform: uppercase;
-  vertical-align: 0.1em;
+  margin-left: 0.35rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: #343434;
+  opacity: 0.72;
+  vertical-align: baseline;
 }
 
 .note { margin-top: 1.75rem; font-size: 0.75rem; letter-spacing: 0.04em; color: #343434; }
