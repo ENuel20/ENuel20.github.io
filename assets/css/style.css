@@ -168,8 +168,9 @@ a:focus { outline: 2px solid #000000; outline-offset: 2px; }
   display: inline-block;
   margin-left: 0.5rem;
   padding: 0.1rem 0.4rem;
-  background: #000000;
-  color: #ffffff;
+  border: 1px solid #000000;
+  background: #ffffff;
+  color: #000000;
   font-size: 0.625rem;
   letter-spacing: 0.1em;
   line-height: 1.6;
@@ -178,6 +179,7 @@ a:focus { outline: 2px solid #000000; outline-offset: 2px; }
 }
 
 .note { margin-top: 1.75rem; font-size: 0.75rem; letter-spacing: 0.04em; color: #343434; }
+.note-lg { font-size: 0.875rem; line-height: 1.7; }
 
 /* ------------------------------------------------------------- portrait --- */
 .plate { margin: 0; }
